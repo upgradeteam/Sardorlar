@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: yozishmalar (chat) oynasi. Sardor sahifasida ham, admin panelda ham ishlatiladi.
-import { esc, toast, errText, cascade, showPhone } from './core.js';
-import { TYPES } from './regions.js';
+import { esc, toast, errText, cascade, showPhone } from './core.js?v=8';
+import { TYPES } from './regions.js?v=8';
 
 const PAGE = 40; // bir ochishda yuklanadigan xabarlar soni (bepul tarif limitini tejash uchun)
 const hhmm = ms => { const d = new Date(ms), t = new Date(); const same = d.toDateString() === t.toDateString(); return same ? d.toTimeString().slice(0, 5) : d.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' }); };
@@ -102,7 +102,7 @@ export function mountChat(root, api, { me, isAdmin = false, onUnread = () => { }
     $('pRes').innerHTML = '<p class="muted">Qidirilmoqda...</p>';
     try {
       const list = (await api.search({ region, district: $('pDistrict').value, mahalla: $('pMahalla').value, type, q })).filter(s => s.id !== me.uid).slice(0, 60);
-      $('pRes').innerHTML = list.length ? list.map(s => `<div class="person pick"><div class="av" aria-hidden="true">${esc(s.name.trim()[0] || '?')}</div><div class="c"><b>${esc(s.name)}</b><span class="muted">${esc(s.type)} · ${esc(s.district)}, ${esc(s.mahalla)} · ${esc(showPhone(s.phone))}</span></div>
+      $('pRes').innerHTML = list.length ? list.map(s => `<div class="person pick"><div class="av" aria-hidden="true">${esc(s.name.trim()[0] || '?')}</div><div class="c"><b>${esc(s.name)}</b><span class="muted">${esc(s.type)} · ${esc(s.district)}, ${esc(s.mahalla)}${s.phone ? ' · ' + esc(showPhone(s.phone)) : ''}</span></div>
         ${pickMode === 'dm' ? `<button type="button" class="sm" data-dm="${esc(s.id)}" data-n="${esc(s.name)}">Yozish</button>` : `<button type="button" class="sm ${sel.has(s.id) ? 'ghost' : ''}" data-add="${esc(s.id)}" data-n="${esc(s.name)}">${sel.has(s.id) ? 'Qo\'shilgan' : "Qo'shish"}</button>`}</div>`).join('')
         : '<p class="muted">Hech kim topilmadi.</p>';
     } catch (er) { $('pRes').innerHTML = `<p class="err">${esc(errText(er))}</p>`; }

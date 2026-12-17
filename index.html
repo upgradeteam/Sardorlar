@@ -7,14 +7,16 @@
 <meta name="claude:search" content="Mahalla sardorlari uchun veb-ilova: ro'yxatdan o'tish, admin yuborgan topshiriqlarga javob berish va boshqa sardorlarni viloyat, yo'nalish yoki ism bo'yicha topish. Ko'k sarlavhali, telefonga moslangan, pastda uchta bo'limli menyu. Sardor network web app, volunteer task tracker and leader directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=8">
+<script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <div class="demo" id="demoBar" hidden>Demo rejim: ma'lumot faqat shu brauzerda saqlanadi, sinov ma'lumotlari ko'rsatilgan. <a href="admin.html">Admin panelni sinab ko'rish</a> · <a href="#" id="resetDemo">Demoni tozalash</a></div>
 <header class="top"><div class="in">
   <div class="logo"><img src="logo.jpg" alt="O'zbekiston Bolalar Tashkiloti"></div>
-  <div><h1 style="font-size:24px;margin:0">Sardorlar tarmog'i</h1><small>Mahalla sardorlari bilan samarali ishlash</small></div>
-  <div class="who" id="who" hidden><span id="whoName"></span><button class="ghost" id="outBtn" style="min-height:38px;padding:6px 12px">Chiqish</button></div>
+  <div class="grow"><h1>Sardorlar tarmog'i</h1></div>
+  <button type="button" class="icon-btn avatar" id="profBtn" hidden aria-label="Profil" title="Profil">?</button>
+  <button type="button" class="icon-btn" id="setBtn" aria-label="Sozlamalar" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </div></header>
 
 <main class="wrap">
@@ -51,6 +53,8 @@
           <div><label for="fName">Ism va familiya</label><input id="fName" autocomplete="name" required maxlength="80"></div>
           <div><label for="fPhone">Telefon raqami</label><input id="fPhone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="tel" required></div>
         </div>
+        <label id="genLbl">Jinsi</label>
+        <div class="chips" id="fGender" role="group" aria-labelledby="genLbl"><button type="button" class="chip" data-g="m" aria-pressed="false">O'g'il bola</button><button type="button" class="chip" data-g="f" aria-pressed="false">Qiz bola</button></div>
         <label for="fTg">Telegram (ixtiyoriy)</label><input id="fTg" placeholder="@username" maxlength="40">
         <div class="row">
           <div><label for="fRegion">Viloyat</label><select id="fRegion" required></select></div>
@@ -103,16 +107,61 @@
     <div class="list" id="dirList"></div>
   </section>
 
-  <!-- 5. Chat -->
+  <!-- 5. Yangiliklar -->
+  <section id="vNews" hidden>
+    <h2>Yangiliklar</h2>
+    <div id="newsList"></div>
+    <button type="button" class="ghost" id="newsMore" hidden style="width:100%">Oldingi yangiliklar</button>
+  </section>
+
+  <!-- 7. Reyting va ulush -->
+  <section id="vStats" hidden><div id="statsRoot"></div></section>
+
+  <!-- 6. Chat -->
   <section id="vChat" hidden><div id="chatRoot"></div></section>
 </main>
 
 <nav class="tabs" id="tabs" hidden>
   <button data-v="topshiriqlar" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Topshiriqlar<span class="badge" id="badge" hidden></span></button>
+  <button data-v="yangiliklar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 01-2-2z"/><path d="M17 9h3v8a2 2 0 01-2 2"/><path d="M8 9h5M8 13h5"/></svg>Yangiliklar</button>
   <button data-v="sardorlar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4.2 4 1.8 4.5 4.5"/></svg>Sardorlar</button>
+  <button data-v="reyting" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg>Reyting</button>
   <button data-v="chat" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Chat<span class="badge" id="chatBadge" hidden></span></button>
-  <button data-v="profil" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
+
+<dialog id="setDlg"><div class="in">
+  <h3 style="margin-top:0">Sozlamalar</h3>
+  <p class="muted" id="whoName" hidden></p>
+  <label>Ko'rinish</label>
+  <div class="seg3" id="themeSeg" role="group" aria-label="Ko'rinish">
+    <button type="button" data-theme="auto">Telefon bo'yicha</button>
+    <button type="button" data-theme="light">Kunduzgi</button>
+    <button type="button" data-theme="dark">Tungi</button>
+  </div>
+  <div class="set-sec"><label>Shrift o'lchami</label>
+  <div class="seg3 seg4" id="fontSeg" role="group" aria-label="Shrift o'lchami">
+    <button type="button" data-font="s">Kichik</button><button type="button" data-font="m">Odatiy</button><button type="button" data-font="l">Katta</button><button type="button" data-font="xl">Juda katta</button>
+  </div></div>
+  <div class="set-sec" id="privSec" hidden><label>Maxfiylik</label>
+    <div class="sw-row"><span>Telefon raqamimni katalogda yashirish</span><input type="checkbox" id="hidePhoneCb" aria-label="Telefon raqamimni katalogda yashirish"></div>
+    <div class="sw-row"><span>Telegramimni katalogda yashirish</span><input type="checkbox" id="hideTgCb" aria-label="Telegramimni katalogda yashirish"></div>
+    <small class="muted">Yashirilgan ma'lumotni boshqa sardorlar ko'rmaydi, adminlar ko'radi.</small>
+  </div>
+  <div class="set-list">
+    <button type="button" class="ghost" id="editProfBtn" hidden>Profilni tahrirlash</button>
+    <button type="button" class="ghost" id="chPhoneBtn" hidden>Telefon raqamini almashtirish</button>
+    <button type="button" class="ghost danger" id="outBtn" hidden>Chiqish</button>
+  </div>
+  <div class="act"><button type="button" id="setClose">Yopish</button></div>
+</div></dialog>
+
+<dialog id="phoneDlg"><form class="in" id="phoneForm" method="dialog" novalidate>
+  <h3 style="margin-top:0">Telefon raqamini almashtirish</h3>
+  <p class="muted">Hozirgi raqam: <b id="curPhone"></b>. Yangi raqam boshqa sardorda bo'lmasligi kerak.</p>
+  <label for="newPhone">Yangi raqam</label><input id="newPhone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67">
+  <div class="err" id="phoneErr"></div>
+  <div class="act"><button type="button" class="ghost" id="phoneCancel">Bekor qilish</button><button id="phoneSave">Saqlash</button></div>
+</form></dialog>
 
 <dialog id="repDlg"><form class="in" id="repForm" method="dialog" novalidate>
   <h3 id="repTitle"></h3>
@@ -133,16 +182,27 @@
 </form></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js';
-import { mountChat } from './chat.js';
+import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=8';
+import { mountChat } from './chat.js?v=8';
+import { mountStats } from './stats.js?v=8';
+import { glassAll, initTheme, initFont, initials } from './core.js?v=8';
 {
   let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
-  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vChat'];
+  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats'];
   const show = v => { $('loading').hidden = true; views.forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); };
   const regC = cascade($('fRegion'), $('fDistrict'), $('fMahalla'));
   const dirC = cascade($('dRegion'), $('dDistrict'), $('dMahalla'), { all: true, allText: 'Hammasi' });
   $('dType').innerHTML = '<option value="">Hammasi</option>' + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
   $('fType').innerHTML = TYPES.map(t => `<button type="button" class="chip" aria-pressed="false">${esc(t)}</button>`).join('');
+  glassAll(document);
+  initTheme($('themeSeg'));
+  initFont($('fontSeg'));
+  let gender = '';
+  const setGender = g => { gender = g; [...$('fGender').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.g === g))); };
+  $('fGender').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) setGender(b.dataset.g); });
+  let stats = null;
+  const openDlg = d => { if (!d.open) d.showModal(); };
+  const closeDlg = d => { if (d.open) d.close(); };
   const setType = t => { type = t; [...$('fType').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === t)); };
   $('fType').addEventListener('click', e => { if (e.target.matches('.chip')) setType(e.target.textContent); });
 
@@ -170,12 +230,38 @@ import { mountChat } from './chat.js';
     const em = $('aEmail').value.trim(); if (!em) { $('authErr').textContent = 'Avval emailingizni yozing.'; return; }
     try { await api.reset(em); toast('Parolni tiklash havolasi emailingizga yuborildi.'); } catch (er) { $('authErr').textContent = errText(er); }
   };
-  $('outBtn').onclick = () => api.signOut();
+  $('outBtn').onclick = () => { closeDlg($('setDlg')); api.signOut(); };
+  $('setBtn').onclick = () => openDlg($('setDlg'));
+  $('setClose').onclick = () => closeDlg($('setDlg'));
+  $('profBtn').onclick = () => { location.hash = 'profil'; };
+  $('editProfBtn').onclick = () => { closeDlg($('setDlg')); location.hash = 'profil'; };
+  // Maxfiylik: raqam va Telegramni katalogda yashirish
+  const savePriv = async () => {
+    if (!profile) return;
+    if (!profile.gender) { toast("Avval profilda jinsingizni tanlang.", true); $('hidePhoneCb').checked = !!profile.hidePhone; $('hideTgCb').checked = !!profile.hideTg; return; }
+    const hp = $('hidePhoneCb').checked, ht = $('hideTgCb').checked;
+    try { await api.saveProfile({ ...profile, hidePhone: hp, hideTg: ht }); profile = await api.profile(); toast(hp || ht ? 'Katalogda yashirildi.' : "Katalogda ko'rinadi."); }
+    catch (er) { toast(errText(er), true); $('hidePhoneCb').checked = !!profile.hidePhone; $('hideTgCb').checked = !!profile.hideTg; }
+  };
+  $('hidePhoneCb').onchange = savePriv; $('hideTgCb').onchange = savePriv;
+  // Telefon raqamini almashtirish
+  $('chPhoneBtn').onclick = () => { closeDlg($('setDlg')); $('curPhone').textContent = showPhone(profile.phone); $('newPhone').value = ''; $('phoneErr').textContent = ''; openDlg($('phoneDlg')); };
+  $('phoneCancel').onclick = () => closeDlg($('phoneDlg'));
+  $('phoneForm').addEventListener('submit', async e => {
+    e.preventDefault(); const ph = normPhone($('newPhone').value);
+    if (!ph) { $('phoneErr').textContent = "Raqamni to'liq yozing: +998 va 9 ta raqam."; return; }
+    if (ph === profile.phone) { $('phoneErr').textContent = 'Bu hozirgi raqamingiz.'; return; }
+    if (!profile.gender) { $('phoneErr').textContent = "Avval profilda jinsingizni tanlang."; return; }
+    busy($('phoneSave'), true);
+    try { await api.saveProfile({ ...profile, phone: ph }); profile = await api.profile(); closeDlg($('phoneDlg')); toast('Raqam almashtirildi.'); }
+    catch (er) { $('phoneErr').textContent = errText(er); }
+    busy($('phoneSave'), false);
+  });
 
   // --- ro'yxat ---
   const fillReg = p => {
     $('fName').value = p?.name || ''; $('fPhone').value = p ? showPhone(p.phone) : ''; $('fTg').value = p?.telegram ? '@' + p.telegram : '';
-    regC.set(p?.region, p?.district, p?.mahalla); $('fHouse').value = p?.house || ''; setType(p?.type || '');
+    regC.set(p?.region, p?.district, p?.mahalla); $('fHouse').value = p?.house || ''; setType(p?.type || ''); setGender(p?.gender || '');
     $('regTitle').textContent = p ? 'Profilim' : "Sardor ro'yxatidan o'tish";
     $('regBtn').textContent = p ? 'Saqlash' : "Ro'yxatdan o'tish";
   };
@@ -183,9 +269,10 @@ import { mountChat } from './chat.js';
     e.preventDefault(); const err = $('regErr'); err.textContent = '';
     const tgRaw = $('fTg').value.trim();
     const p = { name: $('fName').value.trim().replace(/\s+/g, ' '), phone: normPhone($('fPhone').value), telegram: tgRaw ? (tgLink(tgRaw) || '').replace('https://t.me/', '') : '',
-      region: $('fRegion').value, district: regC.district(), mahalla: regC.mahalla(), house: $('fHouse').value.trim(), type };
+      region: $('fRegion').value, district: regC.district(), mahalla: regC.mahalla(), house: $('fHouse').value.trim(), type, gender,
+      hidePhone: !!profile?.hidePhone, hideTg: !!profile?.hideTg };
     const bad = p.name.length < 2 ? 'Ism va familiyani yozing.' : !p.phone ? "Telefon raqamini to'liq yozing: +998 va 9 ta raqam." : (tgRaw && !p.telegram) ? "Telegram username noto'g'ri: masalan @dilnoza_k." :
-      !p.region ? 'Viloyatni tanlang.' : p.district.length < 2 ? 'Tuman yoki shaharni tanlang.' : !p.mahalla ? 'Mahalla nomini yozing.' : !p.type ? "Yo'nalishingizni tanlang." : '';
+      !p.region ? 'Viloyatni tanlang.' : p.district.length < 2 ? 'Tuman yoki shaharni tanlang.' : !p.mahalla ? 'Mahalla nomini yozing.' : !p.type ? "Yo'nalishingizni tanlang." : !p.gender ? "Jinsingizni tanlang: o'g'il yoki qiz bola." : '';
     if (bad) { err.textContent = bad; return; }
     busy($('regBtn'), true);
     try { const first = !profile; await api.saveProfile(p); profile = await api.profile(); if (first && !unwatch) unwatch = api.watchTasks(onTasks); if (first) startChat(); toast(first ? "Ro'yxatdan o'tdingiz!" : 'Saqlandi.'); if (first) location.hash = 'topshiriqlar'; route(); }
@@ -271,7 +358,7 @@ import { mountChat } from './chat.js';
         return `<article class="card person"><div class="av" aria-hidden="true">${esc(s.name.trim()[0] || '?')}</div><div class="c">
           <b>${esc(s.name)}</b><span class="tag">${esc(s.type)}</span>
           <div class="muted" style="margin-top:4px">${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</div>
-          <div class="contact"><a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}${s.id !== user?.uid ? `<button type="button" class="sm ghost" data-chat="${esc(s.id)}" data-n="${esc(s.name)}">Yozish</button>` : ''}</div></div></article>`;
+          <div class="contact">${s.phone ? `<a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>` : '<span class="muted">Raqam yashirilgan</span>'}${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}${s.id !== user?.uid ? `<button type="button" class="sm ghost" data-chat="${esc(s.id)}" data-n="${esc(s.name)}">Yozish</button>` : ''}</div></div></article>`;
       }).join('') : '<div class="card empty">Hech kim topilmadi. Boshqa viloyat yoki yo\'nalishni tanlab ko\'ring.</div>';
     } catch (er) { $('dirList').innerHTML = `<div class="card empty">${esc(errText(er))}</div>`; }
   }
@@ -280,16 +367,35 @@ import { mountChat } from './chat.js';
   $('dQ').addEventListener('input', dirLater);
   $('dirList').addEventListener('click', async e => { const b = e.target.closest('[data-chat]'); if (!b || !chatUI) return; location.hash = 'chat'; await chatUI.openWith({ id: b.dataset.chat, name: b.dataset.n }); });
 
+  // --- yangiliklar lentasi (20 tadan yuklanadi) ---
+  let newsAll = [], newsMoreFlag = false;
+  const newsHtml = n => `<article class="card news-item"><h3>${esc(n.title)}</h3><div class="meta">${esc(n.byName)} · ${fmtDate(n.at)}${n.edited ? ' · tahrirlangan' : ''}</div><div class="txt">${esc(n.text)}</div>${n.link ? `<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Batafsil</a></p>` : ''}</article>`;
+  const drawNews = () => { $('newsList').innerHTML = newsAll.length ? newsAll.map(newsHtml).join('') : '<div class="card empty">Hozircha yangilik yo\'q.</div>'; $('newsMore').hidden = !newsMoreFlag; };
+  async function loadNews() {
+    $('newsList').innerHTML = '<p class="muted">Yuklanmoqda...</p>';
+    try { const r = await api.news(20); newsAll = r.list; newsMoreFlag = r.more; drawNews(); }
+    catch (er) { $('newsList').innerHTML = `<p class="err">${esc(errText(er))}</p>`; }
+  }
+  $('newsMore').onclick = async () => { try { const r = await api.news(20, newsAll[newsAll.length - 1].at); newsAll = newsAll.concat(r.list); newsMoreFlag = r.more; drawNews(); } catch (er) { toast(errText(er), true); } };
+
   // --- yo'naltirish ---
   function route() {
-    if (!user) { show('vAuth'); $('tabs').hidden = true; $('who').hidden = true; return; }
-    $('who').hidden = false; $('whoName').textContent = profile?.name || user.email || '';
+    const signed = !!user;
+    $('outBtn').hidden = !signed; $('whoName').hidden = !signed;
+    $('profBtn').hidden = !(signed && profile); $('editProfBtn').hidden = !(signed && profile);
+    $('chPhoneBtn').hidden = !(signed && profile); $('privSec').hidden = !(signed && profile);
+    if (profile) { $('hidePhoneCb').checked = !!profile.hidePhone; $('hideTgCb').checked = !!profile.hideTg; }
+    if (!user) { show('vAuth'); $('tabs').hidden = true; return; }
+    $('whoName').textContent = profile?.name || user.email || '';
+    if (profile) { $('profBtn').textContent = initials(profile.name); $('profBtn').title = profile.name; }
     if (!profile) { fillReg(null); show('vReg'); $('tabs').hidden = true; return; }
     $('tabs').hidden = false;
     const h = location.hash.slice(1) || 'topshiriqlar';
     [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     if (h === 'sardorlar') { show('vDir'); runDir(); }
     else if (h === 'chat') show('vChat');
+    else if (h === 'reyting') { show('vStats'); (stats ||= mountStats($('statsRoot'), api)).load(); }
+    else if (h === 'yangiliklar') { show('vNews'); loadNews(); }
     else if (h === 'profil') { fillReg(profile); show('vReg'); }
     else { $('hello').textContent = `Salom, ${profile.name.split(' ')[0]}!`; show('vTasks'); renderTasks(); }
   }

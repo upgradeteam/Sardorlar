@@ -8,7 +8,8 @@
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=8">
+<script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
 .nav button{flex:none;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -20,11 +21,11 @@
 <div class="demo" id="demoBar" hidden>Demo rejim. Super admin sifatida sinash uchun <b>super@demo.uz</b> bilan kiring (parol shart emas). <a href="index.html">Sardor sahifasiga</a></div>
 <header class="top"><div class="in">
   <div class="logo"><img src="logo.jpg" alt="O'zbekiston Bolalar Tashkiloti"></div>
-  <div><h1 style="font-size:24px;margin:0">Admin panel</h1><small>Sardorlar tarmog'i</small></div>
-  <div class="who" id="who" hidden><span id="whoName"></span> <span class="tag" id="whoRole" style="background:#fff"></span><button class="ghost" id="outBtn" style="min-height:38px;padding:6px 12px">Chiqish</button></div>
+  <div class="grow"><h1>Admin panel</h1></div>
+  <button type="button" class="icon-btn" id="setBtn" aria-label="Sozlamalar" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </div></header>
 <nav class="nav" id="nav" hidden role="tablist">
-  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
+  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="yangiliklar">Yangiliklar</button><button data-v="reyting">Reyting</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
 </nav>
 <main class="wrap" style="padding-bottom:40px">
   <p id="loading" class="empty">Yuklanmoqda...</p>
@@ -94,6 +95,23 @@
 
   <!-- Sardorlar -->
   <section id="vChat" hidden><div id="chatRoot"></div></section>
+  <section id="vStats" hidden><div id="statsRoot"></div></section>
+  <section id="vNews" hidden>
+    <div class="card" style="max-width:720px">
+      <h2 id="nFormTitle">Yangilik e'lon qilish</h2>
+      <form id="newsForm" novalidate>
+        <label for="nTitle">Sarlavha</label><input id="nTitle" maxlength="120" required>
+        <label for="nText">Matn</label><textarea id="nText" rows="6" maxlength="2000" required></textarea>
+        <small class="muted" id="nCount">0 / 2000</small>
+        <label for="nLink">Havola (ixtiyoriy, https:// bilan)</label><input id="nLink" type="url" inputmode="url" placeholder="https://t.me/kanal/12" maxlength="300">
+        <div class="err" id="nErr"></div>
+        <div class="act" style="justify-content:flex-start"><button id="nSave">E'lon qilish</button><button type="button" class="ghost" id="nCancel" hidden>Bekor qilish</button></div>
+      </form>
+    </div>
+    <h2>E'lon qilingan yangiliklar</h2>
+    <div id="newsList"></div>
+    <button type="button" class="ghost" id="newsMore" hidden style="width:100%">Oldingi yangiliklar</button>
+  </section>
   <section id="vList" hidden>
     <div class="card">
       <div class="row">
@@ -133,14 +151,31 @@
   </section>
 </main>
 
+<dialog id="setDlg"><div class="in">
+  <h3 style="margin-top:0">Sozlamalar</h3>
+  <p class="muted" id="whoLine" hidden><span id="whoName"></span> · <b id="whoRole"></b></p>
+  <label>Ko'rinish</label>
+  <div class="seg3" id="themeSeg" role="group" aria-label="Ko'rinish">
+    <button type="button" data-theme="auto">Telefon bo'yicha</button><button type="button" data-theme="light">Kunduzgi</button><button type="button" data-theme="dark">Tungi</button>
+  </div>
+  <div class="set-sec"><label>Shrift o'lchami</label>
+  <div class="seg3 seg4" id="fontSeg" role="group" aria-label="Shrift o'lchami">
+    <button type="button" data-font="s">Kichik</button><button type="button" data-font="m">Odatiy</button><button type="button" data-font="l">Katta</button><button type="button" data-font="xl">Juda katta</button>
+  </div></div>
+  <div class="set-list"><button type="button" class="ghost danger" id="outBtn" hidden>Chiqish</button></div>
+  <div class="act"><button type="button" id="setClose">Yopish</button></div>
+</div></dialog>
+
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js';
-import { mountChat } from './chat.js';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=8';
+import { mountChat } from './chat.js?v=8';
+import { mountStats } from './stats.js?v=8';
+import { glassAll, initTheme, initFont } from './core.js?v=8';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
-  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', chat: 'vChat', adminlar: 'vAdm' };
+  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', chat: 'vChat', adminlar: 'vAdm' };
   const all = ['vAuth', 'vDenied', ...Object.values(views)];
   const show = v => { $('loading').hidden = true; all.forEach(x => $(x).hidden = x !== v); };
   const ask = (t, b, yes = 'Ha') => new Promise(res => {
@@ -157,7 +192,44 @@ import { mountChat } from './chat.js';
   // --- kirish ---
   $('authForm').addEventListener('submit', async e => { e.preventDefault(); $('authErr').textContent = ''; try { await api.signIn($('aEmail').value, $('aPw').value); } catch (er) { $('authErr').textContent = errText(er); } });
   $('gBtn').onclick = async () => { try { await api.google(); } catch (er) { $('authErr').textContent = errText(er); } };
-  $('outBtn').onclick = () => api.signOut();
+  $('outBtn').onclick = () => { if ($('setDlg').open) $('setDlg').close(); api.signOut(); };
+  $('setBtn').onclick = () => { if (!$('setDlg').open) $('setDlg').showModal(); };
+  $('setClose').onclick = () => { if ($('setDlg').open) $('setDlg').close(); };
+  initTheme($('themeSeg')); initFont($('fontSeg'));
+  let stats = null;
+
+  // --- yangiliklar ---
+  let newsEdit = null, newsLast = null, newsAll = [];
+  const newsFormReset = () => { newsEdit = null; $('newsForm').reset(); $('nCount').textContent = '0 / 2000'; $('nSave').textContent = "E'lon qilish"; $('nFormTitle').textContent = "Yangilik e'lon qilish"; $('nCancel').hidden = true; $('nErr').textContent = ''; };
+  $('nText').addEventListener('input', () => { $('nCount').textContent = `${$('nText').value.length} / 2000`; });
+  $('nCancel').onclick = newsFormReset;
+  const drawNews = () => {
+    $('newsList').innerHTML = newsAll.length ? newsAll.map(n => `<article class="card news-item"><h3>${esc(n.title)}</h3>
+      <small class="muted">${esc(n.byName)} · ${fmtDate(n.at)}${n.edited ? ' · tahrirlangan' : ''}</small>
+      <p class="txt">${esc(n.text)}</p>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">Batafsil</a>` : ''}
+      <div class="acts">${n.by === user?.uid ? `<button type="button" class="sm ghost" data-ned="${esc(n.id)}">Tahrirlash</button>` : ''}${n.by === user?.uid || role === 'super' ? `<button type="button" class="sm danger" data-ndel="${esc(n.id)}">O'chirish</button>` : ''}</div></article>`).join('')
+      : '<div class="card empty">Hali yangilik yo\'q.</div>';
+  };
+  async function loadNews(more = false) {
+    try { const r = await api.news(20, more ? newsLast : undefined); newsAll = more ? newsAll.concat(r.list) : r.list; newsLast = newsAll.at(-1)?.at; $('newsMore').hidden = !r.more; drawNews(); }
+    catch (er) { $('newsList').innerHTML = `<div class="card empty">${esc(errText(er))}</div>`; }
+  }
+  $('newsMore').onclick = () => loadNews(true);
+  $('newsForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('nErr').textContent = '';
+    const n = { title: $('nTitle').value.trim(), text: $('nText').value.trim(), link: $('nLink').value.trim() };
+    const bad = n.title.length < 3 ? 'Sarlavha kamida 3 harf bo\'lsin.' : !n.text ? 'Matnni yozing.' : n.text.length > 2000 ? 'Matn 2000 belgidan oshmasin.' : (n.link && !/^https:\/\/\S+$/.test(n.link)) ? 'Havola https:// bilan boshlansin.' : '';
+    if (bad) { $('nErr').textContent = bad; return; }
+    $('nSave').disabled = true;
+    try { if (newsEdit) { await api.editNews(newsEdit, n); toast('Yangilik tahrirlandi.'); } else { await api.postNews(n); toast("Yangilik e'lon qilindi."); } newsFormReset(); loadNews(); }
+    catch (er) { $('nErr').textContent = errText(er); }
+    $('nSave').disabled = false;
+  });
+  $('newsList').addEventListener('click', async e => {
+    const ed = e.target.closest('[data-ned]'), del = e.target.closest('[data-ndel]');
+    if (ed) { const n = newsAll.find(x => x.id === ed.dataset.ned); if (!n) return; newsEdit = n.id; $('nTitle').value = n.title; $('nText').value = n.text; $('nLink').value = n.link || ''; $('nCount').textContent = `${n.text.length} / 2000`; $('nSave').textContent = 'Saqlash'; $('nFormTitle').textContent = 'Yangilikni tahrirlash'; $('nCancel').hidden = false; $('vNews').scrollIntoView?.({ behavior: 'smooth' }); }
+    if (del) { if (!await ask("Yangilikni o'chirasizmi?", "Sardorlar uni endi ko'rmaydi.", "O'chirish")) return; try { await api.deleteNews(del.dataset.ndel); toast("O'chirildi."); loadNews(); } catch (er) { toast(errText(er), true); } }
+  });
 
   // --- boshqaruv ---
   async function loadDash() {
@@ -236,17 +308,18 @@ import { mountChat } from './chat.js';
   // --- sardorlar ---
   const lC = cascade($('lRegion'), $('lDistrict'), $('lMahalla'), { all: true });
   $('lType').innerHTML = '<option value="">Hammasi</option>' + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
+  glassAll(document);
   let lT;
   async function loadList() {
     try {
       listCache = await api.search({ region: $('lRegion').value, district: $('lDistrict').value, mahalla: $('lMahalla').value, type: $('lType').value, q: $('lQ').value });
       $('lCount').textContent = `${listCache.length} ta ko'rsatilmoqda` + (listCache.length >= 300 ? " (ko'pi bilan 300 ta, aniqroq tanlang)" : '');
-      $('lRows').innerHTML = listCache.length ? listCache.map(s => `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.type)}</td><td>${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</td><td>${esc(showPhone(s.phone))}</td><td>${s.telegram ? `<a href="${esc(tgLink(s.telegram))}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}</td><td><button class="plain" data-house="${esc(s.id)}">Ko'rish</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Hech kim topilmadi.</td></tr>';
+      $('lRows').innerHTML = listCache.length ? listCache.map(s => `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.type)}</td><td>${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</td><td>${s.phone ? esc(showPhone(s.phone)) : '<span class="muted">yashirilgan</span>'}</td><td>${s.telegram ? `<a href="${esc(tgLink(s.telegram))}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : (s.hideTg ? '<span class="muted">yashirilgan</span>' : '')}</td><td><button class="plain" data-house="${esc(s.id)}">Ko'rish</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Hech kim topilmadi.</td></tr>';
     } catch (er) { toast(errText(er), true); }
   }
   ['lRegion', 'lDistrict', 'lMahalla', 'lType'].forEach(i => $(i).addEventListener('change', loadList));
   $('lQ').addEventListener('input', () => { clearTimeout(lT); lT = setTimeout(loadList, 350); });
-  $('lRows').addEventListener('click', async e => { const b = e.target.closest('[data-house]'); if (!b) return; try { const p = await api.priv(b.dataset.house); b.outerHTML = esc(p.house || "yozilmagan"); } catch (er) { toast(errText(er), true); } });
+  $('lRows').addEventListener('click', async e => { const b = e.target.closest('[data-house]'); if (!b) return; try { const p = await api.priv(b.dataset.house); const row = listCache.find(x => x.id === b.dataset.house); b.outerHTML = esc(p.house || "uy yozilmagan") + (row && (row.hidePhone || row.hideTg) ? `<br><small>${row.hidePhone && p.phone ? esc(showPhone(p.phone)) : ''} ${row.hideTg && p.telegram ? '@' + esc(p.telegram) : ''}</small>` : ''); } catch (er) { toast(errText(er), true); } });
   $('lCopy').onclick = async () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const csv = ['Ism,Telefon,Telegram,Viloyat,Tuman,Mahalla,Yo\'nalish', ...listCache.map(s => [s.name, '+' + s.phone, s.telegram, s.region, s.district, s.mahalla, s.type].map(q).join(','))].join('\n');
@@ -286,20 +359,21 @@ import { mountChat } from './chat.js';
       const s = await api.byPhone(ph);
       if (!s) { $('findErr').textContent = "Bu raqam bilan ro'yxatdan o'tgan sardor topilmadi."; return; }
       $('found').innerHTML = `<div class="card person" style="margin-top:12px"><div class="av">${esc(s.name[0])}</div><div class="c"><b>${esc(s.name)}</b><span class="muted">${esc(s.type)} · ${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</span></div><button id="grantBtn">Admin qilish</button></div>`;
-      $('grantBtn').onclick = async () => { if (!await ask('Admin qilasizmi?', `${s.name} (${showPhone(s.phone)}) topshiriq yubora oladi va barcha javoblarni ko'radi.`, 'Admin qilish')) return; try { await api.grant(s); toast(`${s.name} endi admin.`); $('found').innerHTML = ''; $('pPhone').value = ''; loadAdmins(); } catch (er) { toast(errText(er), true); } };
+      $('grantBtn').onclick = async () => { if (!await ask('Admin qilasizmi?', `${s.name} (${showPhone(ph)}) topshiriq yubora oladi va barcha javoblarni ko'radi.`, 'Admin qilish')) return; try { await api.grant(s, ph); toast(`${s.name} endi admin.`); $('found').innerHTML = ''; $('pPhone').value = ''; loadAdmins(); } catch (er) { toast(errText(er), true); } };
     } catch (er) { $('findErr').textContent = errText(er); }
   });
 
   // --- yo'naltirish ---
   function route() {
-    if (!user) { show('vAuth'); $('nav').hidden = true; $('who').hidden = true; return; }
-    $('who').hidden = false; $('whoName').textContent = user.email || ''; $('whoRole').textContent = role === 'super' ? 'Super admin' : role === 'admin' ? 'Admin' : '';
+    $('outBtn').hidden = !user; $('whoLine').hidden = !user;
+    if (!user) { show('vAuth'); $('nav').hidden = true; return; }
+    $('whoName').textContent = user.email || ''; $('whoRole').textContent = role === 'super' ? 'Super admin' : role === 'admin' ? 'Admin' : '';
     if (role !== 'super' && role !== 'admin') { show('vDenied'); $('nav').hidden = true; return; }
     $('nav').hidden = false; $('navAdmins').hidden = role !== 'super';
     let h = location.hash.slice(1); if (!views[h] || (h === 'adminlar' && role !== 'super')) h = 'boshqaruv';
     [...$('nav').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     show(views[h]);
-    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
+    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super' }); stats.role = role; } stats.load(); }, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
   }
   $('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
   addEventListener('hashchange', route);

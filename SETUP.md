@@ -6,7 +6,7 @@
 - Still to do, from zero:
   1. Open https://console.firebase.google.com and click the **sardorlar** project.
   2. Left menu **Build → Authentication → Sign-in method**. Check that **Email/Password** says *Enabled*. If not, click it, turn on the first switch, **Save**. Check that **Google** says *Enabled* too.
-  3. Left menu **Build → Firestore Database → Rules** tab. (The rules file changed again on Dec 17 for the chat. If you pasted it before then, paste it again.) Select everything in the box and delete it. Open `firestore.rules`, copy all of it, paste it in, click **Publish**. (If you created the database in *test mode*, this step also stops it from closing itself after 30 days.)
+  3. Left menu **Build → Firestore Database → Rules** tab. (The rules file changed again on Dec 17 at about 1 PM for news, gender, privacy and the rating. If you pasted it before then, paste it again, at the same time as the new site files go up on GitHub: the new rules block sign-up, profile saving and task answers on the old site files.) Select everything in the box and delete it. Open `firestore.rules`, copy all of it, paste it in, click **Publish**. (If you created the database in *test mode*, this step also stops it from closing itself after 30 days.)
   4. After we choose where the site lives: **Authentication → Settings → Authorized domains → Add domain**, and add the site's address. Until then, sign-in only works on `localhost` and `sardorlar-aa0cf.firebaseapp.com`.
 
 The full steps from the start are below for reference.
@@ -52,6 +52,24 @@ The full steps from the start are below for reference.
 - The rules enforce this: only members read or write a chat, nobody can write as someone else, messages can't be edited, test accounts can't send.
 - Messages are up to 1,000 characters. A chat opens with its last 40 messages; older ones load with **Oldingi xabarlar**. Each person's list shows up to 100 chats, and a group holds up to 300 members.
 - Chats need no extra setup in the console beyond pasting the rules.
+
+## Settings (gear at the top right)
+- Day/night mode (or follow the phone), font size, and for sardors: hide my phone and/or Telegram from the directory, change phone number, edit profile, sign out.
+- Hidden numbers are hidden from other sardors only. Admins and the super admin still see them.
+- A new number must be free; if a test account holds it, that test account is removed.
+- Gender (O'g'il bola / Qiz bola) is now required. Sardors who registered before must choose it once in their profile before they can save changes.
+
+## News (Yangiliklar)
+- Admins and the super admin post news in the admin panel: title, text up to 2,000 characters, optional https link. Each admin edits and deletes their own posts; the super admin can delete any.
+- Every registered sardor reads the feed, newest first, 20 at a time. Test accounts can't post. No pictures (the free plan has no file storage).
+
+## Rating and statistics (Reyting)
+- Rating basis: the number of tasks answered "Bajarildi", with the completion rate beside it (done ÷ answered). Lists: best sardor, mahalla, district/city, region and direction.
+- Ulush: boys/girls share, sardors per direction, per region, and per district/city (tap a region).
+- To save reads, the numbers are counted once into one summary and everyone reads that. The super admin presses **Statistikani yangilash** on the Reyting page (admin panel) to recount. With about 1,500 sardors one recount costs about 4,500 reads, well inside the free 50,000 a day; press it once a day or after a big task.
+
+## Loading the test sardors on the live site
+- Paste the new rules, open `admin.html`, sign in with Google as the super admin, go to **Adminlar** and press **Demo ma'lumotlarni yuklash**. About 100 go to other regions and the rest to Fergana. Then press **Statistikani yangilash** on the Reyting page.
 
 ## Limits on the free plan
 - 50,000 reads and 20,000 writes per day, 1 GB data. Directory searches show up to 300 people at a time to stay inside this.
