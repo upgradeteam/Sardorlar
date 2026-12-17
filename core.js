@@ -10,6 +10,8 @@ export const normPhone = v => {
   if (d.length === 9) d = '998' + d;
   return /^998\d{9}$/.test(d) ? d : '';
 };
+// Qidiruv matni telefon raqamiga o'xshasa (kamida 9 raqam), to'liq raqamga aylantiriladi.
+export const phoneQuery = q => { const d = String(q || '').replace(/[\s+()-]/g, ''); return /^\d{9,12}$/.test(d) ? normPhone(d) : ''; };
 export const showPhone = p => p ? `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}` : '';
 export const tgLink = t => { const u = String(t || '').replace(/^@/, '').replace(/^https?:\/\/t\.me\//, ''); return /^[A-Za-z0-9_]{3,40}$/.test(u) ? 'https://t.me/' + u : ''; };
 export const validProof = p => p === '' || /^https:\/\/t\.me\/[^\s]{2,280}$/.test(p);
@@ -39,7 +41,8 @@ export function errText(e) {
     'permission-denied': "Ruxsat yo'q.",
     'phone-taken': "Bu telefon raqami boshqa sardor nomida ro'yxatdan o'tgan.",
     'not-found': "Topilmadi.",
-    'demo-account': "Bu sinov (demo) hisob. Unga admin berib bo'lmaydi."
+    'demo-account': "Bu sinov (demo) hisob. Unga admin berib bo'lmaydi.",
+    'self-chat': "O'zingizga yozib bo'lmaydi."
   };
   for (const k in map) if (c.includes(k)) return map[k];
   return "Xatolik: " + c;
@@ -227,6 +230,10 @@ async function demoBackend() {
   const me = () => db.users.find(u => u.id === db.session) || null;
   const emit = () => { const u = me(); listeners.forEach(f => f(u ? { uid: u.id, email: u.email } : null)); };
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
+  db.chats ||= []; db.msgs ||= {};
+  const chatL = new Set(), msgL = new Map();
+  const myChats = () => db.chats.filter(c => c.members.includes(db.session)).map(c => ({ ...c })).sort((a, b) => b.updated - a.updated);
+  function chatEmit() { chatL.forEach(f => f()); msgL.forEach((cid, f) => f()); }
   const needSardorOrAdmin = async () => { const r = await api.role(); if (!(r === 'super' || r === 'admin' || db.sardors.some(s => s.id === db.session))) fail('permission-denied'); };
   const needAdmin = async () => { const r = await api.role(); if (r !== 'super' && r !== 'admin') fail('permission-denied'); };
   const sig = async (email, pw, create) => {
@@ -273,6 +280,7 @@ async function demoBackend() {
     async search({ region, district, mahalla, type, q }) {
       await needSardorOrAdmin();
       q = (q || '').trim().toLowerCase();
+      const ph = phoneQuery(q); if (ph) return db.sardors.filter(s => s.phone === ph);
       return db.sardors.filter(s => (!region || s.region === region) && (!district || s.district === district) && (!mahalla || s.mahalla === mahalla) && (!type || s.type === type) && (!q || s.nameLower.includes(q))).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 200);
     },
     // ---- admin ----
@@ -289,7 +297,37 @@ async function demoBackend() {
     async demoCount() { await needAdmin(); return db.sardors.filter(s => s.demo).length; },
     async loadDemo() { if (await api.role() !== 'super') fail('permission-denied'); const have = new Set(db.sardors.map(s => s.id)); db.sardors.push(...(await genSamples()).filter(s => !have.has(s.id) && !db.phones[s.phone])); save(); },
     async deleteDemo() { if (await api.role() !== 'super') fail('permission-denied'); const gone = new Set(db.sardors.filter(s => s.demo).map(s => s.id)); db.sardors = db.sardors.filter(s => !s.demo); db.reports = db.reports.filter(r => !gone.has(r.uid)); db.admins = db.admins.filter(a => !gone.has(a.uid)); save(); return gone.size; },
-    async resetDemo() { db = await fullSeed(); save(); emit(); }
+    async resetDemo() { db = await fullSeed(); save(); emit(); chatEmit(); },
+    // ---- chat (demo) ----
+    async myName() { const p = await api.profile(); return p?.name || me()?.email || ''; },
+    watchChats(cb) { const f = () => cb(myChats()); chatL.add(f); f(); return () => chatL.delete(f); },
+    async openDM(o) {
+      const id = db.session; if (!id) fail('permission-denied'); if (o.id === id) fail('self-chat');
+      const m = [id, o.id].sort(), cid = m.join('_');
+      if (!db.chats.some(c => c.id === cid)) { const nm = await api.myName(); db.chats.push({ id: cid, kind: 'dm', members: m, names: { [id]: nm, [o.id]: o.name }, title: '', by: id, at: Date.now(), updated: Date.now(), last: null, read: {} }); save(); chatEmit(); }
+      return cid;
+    },
+    async createGroup(title, people) {
+      await needAdmin(); const id = db.session, nm = await api.myName();
+      const names = { [id]: nm }; people.forEach(p => names[p.id] = p.name);
+      const cid = 'g' + Date.now().toString(36); db.chats.push({ id: cid, kind: 'group', members: Object.keys(names), names, title, by: id, at: Date.now(), updated: Date.now(), last: null, read: {} }); save(); chatEmit(); return cid;
+    },
+    async setGroup(cid, { title, people }) {
+      await needAdmin(); const c = db.chats.find(x => x.id === cid); if (!c || c.kind !== 'group' || !c.members.includes(db.session)) fail('permission-denied');
+      const names = { [db.session]: c.names[db.session] }; people.forEach(p => names[p.id] = p.name);
+      Object.assign(c, { title, members: Object.keys(names), names, updated: Date.now() }); save(); chatEmit();
+    },
+    watchMessages(cid, n, cb) { const f = () => { const all = db.msgs[cid] || []; cb(all.slice(-n), all.length > n); }; msgL.set(f, cid); f(); return () => msgL.delete(f); },
+    async older(cid, beforeAt, n) { const all = (db.msgs[cid] || []).filter(m => m.at < beforeAt); return { list: all.slice(-n), more: all.length > n }; },
+    async send(cid, text) {
+      const c = db.chats.find(x => x.id === cid); if (!c || !c.members.includes(db.session)) fail('permission-denied');
+      if (!db.sardors.some(s => s.id === db.session && !s.demo) && !['super', 'admin'].includes(await api.role())) fail('permission-denied');
+      text = String(text || '').trim().slice(0, 1000); if (!text) return;
+      const nm = await api.myName(), at = Date.now();
+      (db.msgs[cid] ||= []).push({ id: 'm' + at.toString(36) + Math.random().toString(36).slice(2, 6), by: db.session, byName: nm, text, at });
+      c.last = { text: text.slice(0, 120), at, by: db.session, byName: nm }; c.updated = at; c.read[db.session] = at; save(); chatEmit();
+    },
+    async markRead(cid) { const c = db.chats.find(x => x.id === cid); if (c && c.members.includes(db.session)) { c.read[db.session] = Date.now(); save(); chatL.forEach(f => f()); } }
   };
   return api;
 }
@@ -350,6 +388,8 @@ async function firebaseBackend() {
     async search({ region, district, mahalla, type, q }) {
       const c = collection(db, 'sardors'); q = (q || '').trim().toLowerCase();
       let list;
+      const ph = phoneQuery(q);
+      if (ph) return rows(await getDocs(query(c, where('phone', '==', ph), limit(5))));
       if (region || type) {
         const w = [];
         if (region) w.push(where('region', '==', region));
@@ -389,6 +429,47 @@ async function firebaseBackend() {
     async admins() { return rows(await getDocs(collection(db, 'admins'))).map(a => ({ ...a, uid: a.id })); },
     grant: s => s.demo ? fail('demo-account') : setDoc(doc(db, 'admins', s.id), { name: s.name, phone: s.phone, at: Date.now(), by: uid() }),
     revoke: id => deleteDoc(doc(db, 'admins', id)),
+    // ---- chat ----
+    async myName() { const p = await api.profile().catch(() => null); return (p?.name || auth.currentUser?.email || '').slice(0, 80); },
+    watchChats(cb) {
+      // Bitta tinglovchi: faqat men a'zo bo'lgan suhbatlar (eng ko'pi 100 ta).
+      return onSnapshot(query(collection(db, 'chats'), where('members', 'array-contains', uid()), limit(100)),
+        s => cb(rows(s).sort((a, b) => b.updated - a.updated)), () => cb([]));
+    },
+    async openDM(o) {
+      const id = uid(); if (o.id === id) fail('self-chat');
+      const m = [id, o.id].sort(), cid = m.join('_');
+      try { if ((await getDoc(doc(db, 'chats', cid))).exists()) return cid; } catch { }
+      const nm = await api.myName();
+      await setDoc(doc(db, 'chats', cid), { kind: 'dm', members: m, names: { [id]: nm, [o.id]: o.name }, title: '', by: id, at: Date.now(), updated: Date.now(), last: null, read: {} });
+      return cid;
+    },
+    async createGroup(title, people) {
+      const id = uid(), names = { [id]: await api.myName() }; people.forEach(p => names[p.id] = p.name);
+      const r = await addDoc(collection(db, 'chats'), { kind: 'group', members: Object.keys(names), names, title, by: id, at: Date.now(), updated: Date.now(), last: null, read: {} });
+      return r.id;
+    },
+    async setGroup(cid, { title, people }) {
+      const c = await getDoc(doc(db, 'chats', cid)); const names = { [uid()]: c.data().names[uid()] || await api.myName() };
+      people.forEach(p => names[p.id] = p.name);
+      await F.updateDoc(doc(db, 'chats', cid), { title, members: Object.keys(names), names, updated: Date.now() });
+    },
+    watchMessages(cid, n, cb) {
+      return onSnapshot(query(collection(db, 'chats', cid, 'messages'), orderBy('at', 'desc'), limit(n + 1)),
+        s => { const l = rows(s); cb(l.slice(0, n).reverse(), l.length > n); }, () => cb([], false));
+    },
+    async older(cid, beforeAt, n) {
+      const l = rows(await getDocs(query(collection(db, 'chats', cid, 'messages'), where('at', '<', beforeAt), orderBy('at', 'desc'), limit(n + 1))));
+      return { list: l.slice(0, n).reverse(), more: l.length > n };
+    },
+    async send(cid, text) {
+      text = String(text || '').trim().slice(0, 1000); if (!text) return;
+      const nm = await api.myName(), at = Date.now(), b = writeBatch(db);
+      b.set(doc(collection(db, 'chats', cid, 'messages')), { by: uid(), byName: nm || '?', text, at });
+      b.update(doc(db, 'chats', cid), { last: { text: text.slice(0, 120), at, by: uid(), byName: nm }, updated: at, ['read.' + uid()]: at });
+      await b.commit();
+    },
+    markRead: cid => F.updateDoc(doc(db, 'chats', cid), { ['read.' + uid()]: Date.now() }).catch(() => { }),
     // ---- namuna (demo) hisoblar: faqat super admin ----
     async demoCount() { return (await getCountFromServer(query(collection(db, 'sardors'), where('demo', '==', true)))).data().count; },
     async loadDemo(onStep) {

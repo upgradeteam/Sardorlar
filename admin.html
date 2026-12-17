@@ -24,7 +24,7 @@
   <div class="who" id="who" hidden><span id="whoName"></span> <span class="tag" id="whoRole" style="background:#fff"></span><button class="ghost" id="outBtn" style="min-height:38px;padding:6px 12px">Chiqish</button></div>
 </div></header>
 <nav class="nav" id="nav" hidden role="tablist">
-  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
+  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
 </nav>
 <main class="wrap" style="padding-bottom:40px">
   <p id="loading" class="empty">Yuklanmoqda...</p>
@@ -93,6 +93,7 @@
   </section>
 
   <!-- Sardorlar -->
+  <section id="vChat" hidden><div id="chatRoot"></div></section>
   <section id="vList" hidden>
     <div class="card">
       <div class="row">
@@ -136,9 +137,10 @@
 
 <script type="module">
 import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js';
+import { mountChat } from './chat.js';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
-  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', adminlar: 'vAdm' };
+  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', chat: 'vChat', adminlar: 'vAdm' };
   const all = ['vAuth', 'vDenied', ...Object.values(views)];
   const show = v => { $('loading').hidden = true; all.forEach(x => $(x).hidden = x !== v); };
   const ask = (t, b, yes = 'Ha') => new Promise(res => {
@@ -297,13 +299,19 @@ import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText,
     let h = location.hash.slice(1); if (!views[h] || (h === 'adminlar' && role !== 'super')) h = 'boshqaruv';
     [...$('nav').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     show(views[h]);
-    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
+    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
   }
   $('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
   addEventListener('hashchange', route);
   try { api = await connect(); } catch (e) { $('loading').textContent = "Serverga ulanib bo'lmadi."; throw e; }
   if (api.mode === 'demo') $('demoBar').hidden = false;
-  api.onAuth(async u => { user = u; role = u ? await api.role() : 'none'; route(); });
+  let chatUI = null;
+  api.onAuth(async u => {
+    user = u; role = u ? await api.role() : 'none';
+    if (chatUI) { chatUI.destroy(); chatUI = null; }
+    if (u && (role === 'super' || role === 'admin')) chatUI = mountChat($('chatRoot'), api, { me: { uid: u.uid }, isAdmin: true, onUnread: n => { $('chatBadge').hidden = !n; $('chatBadge').textContent = n; } });
+    route();
+  });
 }
 </script>
 </body>

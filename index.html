@@ -102,11 +102,15 @@
     <p class="muted" id="dCount"></p>
     <div class="list" id="dirList"></div>
   </section>
+
+  <!-- 5. Chat -->
+  <section id="vChat" hidden><div id="chatRoot"></div></section>
 </main>
 
 <nav class="tabs" id="tabs" hidden>
   <button data-v="topshiriqlar" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Topshiriqlar<span class="badge" id="badge" hidden></span></button>
   <button data-v="sardorlar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4.2 4 1.8 4.5 4.5"/></svg>Sardorlar</button>
+  <button data-v="chat" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Chat<span class="badge" id="chatBadge" hidden></span></button>
   <button data-v="profil" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
 </nav>
 
@@ -130,9 +134,10 @@
 
 <script type="module">
 import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js';
+import { mountChat } from './chat.js';
 {
   let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
-  const views = ['vAuth', 'vReg', 'vTasks', 'vDir'];
+  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vChat'];
   const show = v => { $('loading').hidden = true; views.forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); };
   const regC = cascade($('fRegion'), $('fDistrict'), $('fMahalla'));
   const dirC = cascade($('dRegion'), $('dDistrict'), $('dMahalla'), { all: true, allText: 'Hammasi' });
@@ -183,7 +188,7 @@ import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, tod
       !p.region ? 'Viloyatni tanlang.' : p.district.length < 2 ? 'Tuman yoki shaharni tanlang.' : !p.mahalla ? 'Mahalla nomini yozing.' : !p.type ? "Yo'nalishingizni tanlang." : '';
     if (bad) { err.textContent = bad; return; }
     busy($('regBtn'), true);
-    try { const first = !profile; await api.saveProfile(p); profile = await api.profile(); if (first && !unwatch) unwatch = api.watchTasks(onTasks); toast(first ? "Ro'yxatdan o'tdingiz!" : 'Saqlandi.'); if (first) location.hash = 'topshiriqlar'; route(); }
+    try { const first = !profile; await api.saveProfile(p); profile = await api.profile(); if (first && !unwatch) unwatch = api.watchTasks(onTasks); if (first) startChat(); toast(first ? "Ro'yxatdan o'tdingiz!" : 'Saqlandi.'); if (first) location.hash = 'topshiriqlar'; route(); }
     catch (er) { err.textContent = errText(er); }
     busy($('regBtn'), false);
   });
@@ -266,13 +271,14 @@ import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, tod
         return `<article class="card person"><div class="av" aria-hidden="true">${esc(s.name.trim()[0] || '?')}</div><div class="c">
           <b>${esc(s.name)}</b><span class="tag">${esc(s.type)}</span>
           <div class="muted" style="margin-top:4px">${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</div>
-          <div class="contact"><a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}</div></div></article>`;
+          <div class="contact"><a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}${s.id !== user?.uid ? `<button type="button" class="sm ghost" data-chat="${esc(s.id)}" data-n="${esc(s.name)}">Yozish</button>` : ''}</div></div></article>`;
       }).join('') : '<div class="card empty">Hech kim topilmadi. Boshqa viloyat yoki yo\'nalishni tanlab ko\'ring.</div>';
     } catch (er) { $('dirList').innerHTML = `<div class="card empty">${esc(errText(er))}</div>`; }
   }
   const dirLater = () => { clearTimeout(dirTimer); dirTimer = setTimeout(runDir, 350); };
   ['dRegion', 'dDistrict', 'dMahalla', 'dType'].forEach(i => $(i).addEventListener('change', runDir));
   $('dQ').addEventListener('input', dirLater);
+  $('dirList').addEventListener('click', async e => { const b = e.target.closest('[data-chat]'); if (!b || !chatUI) return; location.hash = 'chat'; await chatUI.openWith({ id: b.dataset.chat, name: b.dataset.n }); });
 
   // --- yo'naltirish ---
   function route() {
@@ -283,21 +289,32 @@ import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, tod
     const h = location.hash.slice(1) || 'topshiriqlar';
     [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     if (h === 'sardorlar') { show('vDir'); runDir(); }
+    else if (h === 'chat') show('vChat');
     else if (h === 'profil') { fillReg(profile); show('vReg'); }
     else { $('hello').textContent = `Salom, ${profile.name.split(' ')[0]}!`; show('vTasks'); renderTasks(); }
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
   addEventListener('hashchange', route);
 
-  let unwatch = null;
+  let unwatch = null, chatUI = null;
+  const chatBadge = n => { $('chatBadge').hidden = !n; $('chatBadge').textContent = n; };
+  async function startChat() {
+    if (chatUI || !user) return;
+    const r = await api.role().catch(() => 'user');
+    if (!chatUI) chatUI = mountChat($('chatRoot'), api, { me: { uid: user.uid }, isAdmin: r === 'super' || r === 'admin', onUnread: chatBadge });
+  }
   try { api = await connect(); }
   catch (e) { $('loading').textContent = "Serverga ulanib bo'lmadi. Internetni tekshirib, sahifani yangilang."; throw e; }
   if (api.mode === 'demo') { $('demoBar').hidden = false; $('resetDemo').onclick = e => { e.preventDefault(); api.resetDemo().then(() => toast('Demo tozalandi.')); }; }
   api.onAuth(async u => {
     user = u; profile = null; mine = {}; tasks = []; knownIds = null; if (unwatch) { unwatch(); unwatch = null; }
+    if (chatUI) { chatUI.destroy(); chatUI = null; chatBadge(0); }
     if (u) {
       try { profile = await api.profile(); } catch (er) { toast(errText(er), true); }
-      if (profile) unwatch = api.watchTasks(onTasks);
+      if (profile) {
+        unwatch = api.watchTasks(onTasks);
+        await startChat();
+      }
     }
     route();
   });
