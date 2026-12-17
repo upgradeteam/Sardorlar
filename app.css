@@ -224,3 +224,18 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .set-sec{margin-top:16px}
 .set-sec > label{font-weight:700}
 .seg4{grid-template-columns:repeat(4,1fr)}.seg4 button{font-size:13px}
+/* Statistika grafiklari */
+.donut-wrap{display:flex;justify-content:center;margin:4px 0 10px}
+.donut{width:150px;height:150px}
+.donut .ring{stroke:var(--line)}
+.donut circle.gm{stroke:#2f80ed}.donut circle.gf{stroke:#eb5aa0}
+.donut .d-big{font-size:18px;font-weight:800;fill:var(--ink)}.donut .d-sm{font-size:10px;fill:var(--mut)}
+.lchart{width:100%;height:auto;display:block}
+.lchart .l-line{stroke:var(--blue2)}.lchart .l-dot{fill:var(--card);stroke:var(--blue2);stroke-width:2}
+.lchart .l-ax{font-size:10px;fill:var(--mut)}.lchart .l-val{font-size:11px;font-weight:700;fill:var(--ink)}
+.trend-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.trend-grid>div{display:flex;flex-direction:column;gap:2px;background:var(--sky);border-radius:12px;padding:10px}
+.trend-grid b{font-size:18px}.trend-grid .up{color:#16a34a;font-weight:700}.trend-grid .down{color:#dc2626;font-weight:700}
+.admin-pill{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;background:#fff;color:var(--blue);font-weight:800;font-size:12.5px;text-decoration:none;white-space:nowrap}
+.admin-pill svg{width:16px;height:16px}
+@media(max-width:360px){.top h1{font-size:15px}.admin-pill{padding:0 9px}}

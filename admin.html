@@ -43,8 +43,9 @@
   </div></section>
 
   <section id="vDenied" hidden><div class="card empty">
-    <h2>Ruxsat yo'q</h2><p>Bu akkauntda admin huquqi yo'q. Admin huquqini faqat super admin beradi.</p>
-    <a class="btn ghost" href="index.html">Sardor sahifasiga o'tish</a>
+    <h2>Ruxsat yo'q</h2><p id="deniedMsg">Bu akkauntda admin huquqi yo'q. Admin huquqini faqat super admin beradi.</p>
+    <p class="muted">Kirgan akkaunt: <b id="deniedWho"></b></p>
+    <div class="act" style="justify-content:center;flex-wrap:wrap"><button type="button" class="ghost" id="deniedOut">Boshqa akkaunt bilan kirish</button><a class="btn ghost" href="index.html">Sardor sahifasiga o'tish</a></div>
   </div></section>
 
   <!-- Boshqaruv -->
@@ -338,16 +339,16 @@ import { glassAll, initTheme, initFont } from './core.js?v=8';
     catch (er) { $('demoInfo').textContent = errText(er); }
   }
   $('demoLoad').onclick = async () => {
-    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "1563 ta sinov sardori qo'shiladi (telefonlari 998 00 bilan boshlanadi). Bor bo'lsa, ustidan yoziladi.", 'Yuklash')) return;
+    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "1563 ta sinov sardori qo'shiladi: taxminan 100 tasi boshqa hududlarda, qolgani Farg'onada. Ular hamma joyda oddiy sardordek ko'rinadi, faqat siz bu yerda sonini ko'rasiz. Keyin statistika o'zi qayta hisoblanadi.", 'Yuklash')) return;
     const b = $('demoLoad'); b.disabled = true;
-    try { await api.loadDemo((d, t) => b.textContent = `Yuklanmoqda: ${d} / ${t}`); toast("Demo ma'lumotlar yuklandi."); }
+    try { await api.loadDemo((d, t) => b.textContent = d >= t ? 'Statistika hisoblanmoqda...' : `Yuklanmoqda: ${d} / ${t}`); stats = null; toast("Demo ma'lumotlar yuklandi."); }
     catch (er) { toast(errText(er), true); }
     b.disabled = false; b.textContent = "Demo ma'lumotlarni yuklash"; loadDemoInfo();
   };
   $('demoDel').onclick = async () => {
     if (!await ask("Hamma demo hisoblarni o'chirasizmi?", "Barcha sinov sardorlari butunlay o'chiriladi. Haqiqiy sardorlarga tegilmaydi.", "O'chirish")) return;
     const b = $('demoDel'); b.disabled = true;
-    try { const n = await api.deleteDemo(k => b.textContent = `O'chirilmoqda: ${k}`); toast(`${n} ta demo hisob o'chirildi.`); }
+    try { const n = await api.deleteDemo(k => b.textContent = `O'chirilmoqda: ${k} (keyin statistika qayta hisoblanadi)`); stats = null; toast(`${n} ta demo hisob o'chirildi.`); }
     catch (er) { toast(errText(er), true); }
     b.textContent = "Hamma demo hisoblarni o'chirish"; loadDemoInfo();
   };
@@ -368,21 +369,33 @@ import { glassAll, initTheme, initFont } from './core.js?v=8';
     $('outBtn').hidden = !user; $('whoLine').hidden = !user;
     if (!user) { show('vAuth'); $('nav').hidden = true; return; }
     $('whoName').textContent = user.email || ''; $('whoRole').textContent = role === 'super' ? 'Super admin' : role === 'admin' ? 'Admin' : '';
-    if (role !== 'super' && role !== 'admin') { show('vDenied'); $('nav').hidden = true; return; }
+    if (role !== 'super' && role !== 'admin') {
+      $('deniedWho').textContent = user.email || '';
+      $('deniedMsg').textContent = role === 'norules'
+        ? "Firestore qoidalari hali joylanmagan yoki eski. Firebase konsolida Firestore Database → Rules ga yangi firestore.rules faylini qo'yib Publish ni bosing, keyin sahifani yangilang."
+        : "Bu akkauntda admin huquqi yo'q. Super admin o'zining Gmail'i bilan Google orqali kiradi. Admin huquqini faqat super admin beradi.";
+      show('vDenied'); $('nav').hidden = true; return;
+    }
     $('nav').hidden = false; $('navAdmins').hidden = role !== 'super';
     let h = location.hash.slice(1); if (!views[h] || (h === 'adminlar' && role !== 'super')) h = 'boshqaruv';
     [...$('nav').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     show(views[h]);
-    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super' }); stats.role = role; } stats.load(); }, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
+    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super', canAuto: true }); stats.role = role; } stats.load(); }, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
   }
   $('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
   addEventListener('hashchange', route);
   try { api = await connect(); } catch (e) { $('loading').textContent = "Serverga ulanib bo'lmadi."; throw e; }
   if (api.mode === 'demo') $('demoBar').hidden = false;
-  let chatUI = null;
+  let chatUI = null, autoDone = false;
+  $('deniedOut').onclick = () => api.signOut();
   api.onAuth(async u => {
     user = u; role = u ? await api.role() : 'none';
     if (chatUI) { chatUI.destroy(); chatUI = null; }
+    if (u && (role === 'super' || role === 'admin') && !autoDone) {
+      autoDone = true;
+      // Kuniga bir marta: bugungi statistika hali hisoblanmagan bo'lsa, orqa fonda hisoblanadi.
+      api.autoStats().then(st => { if (st && stats && location.hash === '#reyting') stats.load(); }).catch(er => console.warn('stats', er));
+    }
     if (u && (role === 'super' || role === 'admin')) chatUI = mountChat($('chatRoot'), api, { me: { uid: u.uid }, isAdmin: true, onUnread: n => { $('chatBadge').hidden = !n; $('chatBadge').textContent = n; } });
     route();
   });

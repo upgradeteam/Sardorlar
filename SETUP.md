@@ -6,7 +6,7 @@
 - Still to do, from zero:
   1. Open https://console.firebase.google.com and click the **sardorlar** project.
   2. Left menu **Build → Authentication → Sign-in method**. Check that **Email/Password** says *Enabled*. If not, click it, turn on the first switch, **Save**. Check that **Google** says *Enabled* too.
-  3. Left menu **Build → Firestore Database → Rules** tab. (The rules file changed again on Dec 17 at about 1 PM for news, gender, privacy and the rating. If you pasted it before then, paste it again, at the same time as the new site files go up on GitHub: the new rules block sign-up, profile saving and task answers on the old site files.) Select everything in the box and delete it. Open `firestore.rules`, copy all of it, paste it in, click **Publish**. (If you created the database in *test mode*, this step also stops it from closing itself after 30 days.)
+  3. Left menu **Build → Firestore Database → Rules** tab. (The rules file changed again on Dec 17 at about 1:20 PM for news, gender, privacy, the rating and the daily statistics. If you pasted it before then, paste it again, at the same time as the new site files go up on GitHub: the new rules block sign-up, profile saving and task answers on the old site files.) Select everything in the box and delete it. Open `firestore.rules`, copy all of it, paste it in, click **Publish**. (If you created the database in *test mode*, this step also stops it from closing itself after 30 days.)
   4. After we choose where the site lives: **Authentication → Settings → Authorized domains → Add domain**, and add the site's address. Until then, sign-in only works on `localhost` and `sardorlar-aa0cf.firebaseapp.com`.
 
 The full steps from the start are below for reference.
@@ -37,7 +37,8 @@ The full steps from the start are below for reference.
 - After it has an address: **Authentication → Settings → Authorized domains → Add domain** and add that address (e.g. `upgradeteam.github.io`).
 
 ## F. First use
-- Open `admin.html`, click **Google orqali kirish** with your Gmail. You are super admin.
+- Open `admin.html`, click **Google orqali kirish** with your Gmail. You are super admin. On the main site, admins and the super admin also see an **Admin panel** button at the top.
+- If the admin panel says the rules aren't published, paste `firestore.rules` in **Firestore Database → Rules** and click **Publish**, then reload.
 - To make someone admin: they register on the main page first. Then in **Adminlar** type their phone number → **Admin qilish**. **Olib tashlash** removes it.
 - Phone numbers are typed by sardors and not checked by SMS, so give admin only to people you know.
 
@@ -66,7 +67,11 @@ The full steps from the start are below for reference.
 ## Rating and statistics (Reyting)
 - Rating basis: the number of tasks answered "Bajarildi", with the completion rate beside it (done ÷ answered). Lists: best sardor, mahalla, district/city, region and direction.
 - Ulush: boys/girls share, sardors per direction, per region, and per district/city (tap a region).
-- To save reads, the numbers are counted once into one summary and everyone reads that. The super admin presses **Statistikani yangilash** on the Reyting page (admin panel) to recount. With about 1,500 sardors one recount costs about 4,500 reads, well inside the free 50,000 a day; press it once a day or after a big task.
+- The numbers update by themselves once a day: the first time any admin opens the admin panel after midnight (Tashkent time), it recounts in the background and saves that day's copy. If two admins open it at once, only one recounts. The free plan has no timers, so on a day when no admin opens the panel, the numbers stay at the last day's.
+- The Ulush tab shows charts: boys/girls ring chart, today vs yesterday, and line charts for the last days. The comparison starts the day after the first count.
+- Test sardors are counted like real ones, and loading or deleting them recounts at once.
+- The super admin can still press **Statistikani yangilash** to recount now. With about 1,500 sardors one recount costs about 9,000 reads, well inside the free 50,000 a day.
+- If the first recount on the live site shows an error that mentions an index, it includes a link: open it, click **Create index**, wait a few minutes and reload. This could not be tested from here.
 
 ## Loading the test sardors on the live site
 - Paste the new rules, open `admin.html`, sign in with Google as the super admin, go to **Adminlar** and press **Demo ma'lumotlarni yuklash**. About 100 go to other regions and the rest to Fergana. Then press **Statistikani yangilash** on the Reyting page.

@@ -15,6 +15,7 @@
 <header class="top"><div class="in">
   <div class="logo"><img src="logo.jpg" alt="O'zbekiston Bolalar Tashkiloti"></div>
   <div class="grow"><h1>Sardorlar tarmog'i</h1></div>
+  <a class="admin-pill" id="adminBtn" href="admin.html" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Admin panel</a>
   <button type="button" class="icon-btn avatar" id="profBtn" hidden aria-label="Profil" title="Profil">?</button>
   <button type="button" class="icon-btn" id="setBtn" aria-label="Sozlamalar" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </div></header>
@@ -148,6 +149,7 @@
     <small class="muted">Yashirilgan ma'lumotni boshqa sardorlar ko'rmaydi, adminlar ko'radi.</small>
   </div>
   <div class="set-list">
+    <a class="btn ghost" id="adminLink" href="admin.html" hidden>Admin panel</a>
     <button type="button" class="ghost" id="editProfBtn" hidden>Profilni tahrirlash</button>
     <button type="button" class="ghost" id="chPhoneBtn" hidden>Telefon raqamini almashtirish</button>
     <button type="button" class="ghost danger" id="outBtn" hidden>Chiqish</button>
@@ -414,6 +416,9 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=8';
   if (api.mode === 'demo') { $('demoBar').hidden = false; $('resetDemo').onclick = e => { e.preventDefault(); api.resetDemo().then(() => toast('Demo tozalandi.')); }; }
   api.onAuth(async u => {
     user = u; profile = null; mine = {}; tasks = []; knownIds = null; if (unwatch) { unwatch(); unwatch = null; }
+    $('adminLink').hidden = true; $('adminBtn').hidden = true;
+    // "Admin panel" faqat admin yoki super admin akkauntida chiqadi.
+    if (u) api.role().then(r => { if (user === u) { const a = r === 'super' || r === 'admin'; $('adminLink').hidden = !a; $('adminBtn').hidden = !a; } }).catch(() => { });
     if (chatUI) { chatUI.destroy(); chatUI = null; chatBadge(0); }
     if (u) {
       try { profile = await api.profile(); } catch (er) { toast(errText(er), true); }

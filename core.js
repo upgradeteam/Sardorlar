@@ -274,6 +274,10 @@ function publicSardor(p) {
 }
 async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); })); }
 // Demo rejimi uchun: statistikani xotiradagi ro'yxatdan hisoblash (haqiqiy saytdagi bilan bir xil shakl).
+// Toshkent vaqti bo'yicha bugungi sana, YYYY-MM-DD. Statistika har kuni 00:00 dan keyin yangilanadi.
+export function tashkentDay(ms = Date.now()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+}
 export function buildStats(list) {
   const st = { at: Date.now(), total: list.length, gender: { m: 0, f: 0 }, regions: {}, districts: {}, types: {}, mahallas: [], top: [] };
   const add = (o, k, s) => { const a = o[k] ||= { n: 0, done: 0, ans: 0 }; a.n++; a.done += s.done || 0; a.ans += s.answered || 0; };
@@ -299,7 +303,7 @@ export function initFont(seg) {
 }
 
 // ======================= DEMO REJIMI =======================
-const DEMO_KEY = 'sn_demo_v4';
+const DEMO_KEY = 'sn_demo_v5';
 export const DEMO_SUPER = 'super@demo.uz';
 function demoSeed() {
   const now = Date.now(), day = 864e5;
@@ -341,6 +345,9 @@ async function fullSeed() {
   d.sardors.forEach((s, k) => { s.phone = gen[k].phone; s.done = gen[k].done; s.answered = gen[k].answered; ids[s.id] = s.id = demoId(s.phone); s.updated = s.at; });
   d.reports.forEach(r => { r.uid = ids[r.uid]; r.phone = d.sardors.find(s => s.id === r.uid).phone; });
   d.sardors.push(...gen.slice(n));
+  // Demo sahifa ochilishi bilan bugungi statistika tayyor turadi (namunaviy sardorlar ham hisoblanadi).
+  const st = { ...buildStats(d.sardors), day: tashkentDay() };
+  d.stats = st; d.daily = { [st.day]: st };
   return d;
 }
 async function demoBackend() {
@@ -416,15 +423,22 @@ async function demoBackend() {
     async taskCounts(id, f = {}) { await needAdmin(); const rs = db.reports.filter(r => r.task === id && Object.entries(f).every(([k, v]) => r[k] === v)); const c = { total: rs.length }; for (const k in STATUS) c[k] = rs.filter(r => r.status === k).length; return c; },
     async reports(id, status) { await needAdmin(); return db.reports.filter(r => r.task === id && (!status || r.status === status)).sort((a, b) => b.at - a.at); },
     async priv(uid) { await needAdmin(); return db.priv[uid] || {}; },
-    async stats() { await needSardorOrAdmin(); if (!db.stats) { db.stats = buildStats(db.sardors); save(); } return db.stats; },
-    async refreshStats() { if (await api.role() !== 'super') fail('permission-denied'); db.stats = buildStats(db.sardors); save(); return db.stats; },
+    async stats() { await needSardorOrAdmin(); return db.stats || null; },
+    async refreshStats() {
+      await needAdmin();
+      const st = { ...buildStats(db.sardors), day: tashkentDay() };
+      db.stats = st; (db.daily ||= {})[st.day] = st; save(); return st;
+    },
+    // Kuniga bir marta: admin panel ochilganda bugungi statistika hali yo'q bo'lsa hisoblanadi.
+    async autoStats() { await needAdmin(); if (db.stats?.day === tashkentDay()) return null; return api.refreshStats(); },
+    async history(n = 8) { await needSardorOrAdmin(); return Object.values(db.daily || {}).sort((a, b) => b.day.localeCompare(a.day)).slice(0, n); },
     async byPhone(phone) { await needAdmin(); const id = db.phones[phone]; return id ? db.sardors.find(s => s.id === id) || null : null; },
     async admins() { await needAdmin(); return db.admins; },
     async grant(s, phone) { if (await api.role() !== 'super') fail('permission-denied'); if (s.demo) fail('demo-account'); if (!db.admins.some(a => a.uid === s.id)) db.admins.push({ uid: s.id, name: s.name, phone: s.phone || phone || '', at: Date.now() }); save(); },
     async revoke(uid) { if (await api.role() !== 'super') fail('permission-denied'); db.admins = db.admins.filter(a => a.uid !== uid); save(); },
     async demoCount() { await needAdmin(); return db.sardors.filter(s => s.demo).length; },
-    async loadDemo() { if (await api.role() !== 'super') fail('permission-denied'); const have = new Set(db.sardors.map(s => s.id)); db.sardors.push(...(await genSamples()).filter(s => !have.has(s.id) && !db.phones[s.phone])); save(); },
-    async deleteDemo() { if (await api.role() !== 'super') fail('permission-denied'); const gone = new Set(db.sardors.filter(s => s.demo).map(s => s.id)); db.sardors = db.sardors.filter(s => !s.demo); db.reports = db.reports.filter(r => !gone.has(r.uid)); db.admins = db.admins.filter(a => !gone.has(a.uid)); save(); return gone.size; },
+    async loadDemo() { if (await api.role() !== 'super') fail('permission-denied'); const have = new Set(db.sardors.map(s => s.id)); db.sardors.push(...(await genSamples()).filter(s => !have.has(s.id) && !db.phones[s.phone])); save(); await api.refreshStats(); },
+    async deleteDemo() { if (await api.role() !== 'super') fail('permission-denied'); const gone = new Set(db.sardors.filter(s => s.demo).map(s => s.id)); db.sardors = db.sardors.filter(s => !s.demo); db.reports = db.reports.filter(r => !gone.has(r.uid)); db.admins = db.admins.filter(a => !gone.has(a.uid)); save(); await api.refreshStats(); return gone.size; },
     async resetDemo() { db = await fullSeed(); save(); emit(); chatEmit(); },
     // ---- yangiliklar (demo) ----
     async news(n = 20, beforeAt = Infinity) {
@@ -476,7 +490,7 @@ async function firebaseBackend() {
   const app = initializeApp(FIREBASE);
   const auth = A.getAuth(app), db = F.getFirestore(app);
   if (EMULATOR) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
-  const { doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit, writeBatch, getCountFromServer, onSnapshot, getAggregateFromServer, count, sum } = F;
+  const { doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit, writeBatch, getCountFromServer, onSnapshot, getAggregateFromServer, count, sum, runTransaction } = F;
   const uid = () => auth.currentUser?.uid;
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
   const rows = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -491,7 +505,8 @@ async function firebaseBackend() {
     async role() {
       if (!uid()) return 'none';
       try { await F.getDocFromServer(doc(db, 'meta', 'super')); return 'super'; } catch { }
-      try { if ((await getDoc(doc(db, 'admins', uid()))).exists()) return 'admin'; } catch { }
+      try { if ((await getDoc(doc(db, 'admins', uid()))).exists()) return 'admin'; }
+      catch (e) { if (e?.code === 'permission-denied') return 'norules'; }
       return 'user';
     },
     async profile() {
@@ -582,11 +597,17 @@ async function firebaseBackend() {
     // hisoblash so'rovlari (count/sum) ishlatiladi, har biri ~1 o'qish turadi.
     async refreshStats(onStep) {
       const c = collection(db, 'sardors');
-      const agg = async (...w) => { const d = (await getAggregateFromServer(query(c, ...w), { n: count(), done: sum('done'), ans: sum('answered') })).data(); return { n: d.n || 0, done: d.done || 0, ans: d.ans || 0 }; };
-      const st = { at: Date.now(), total: 0, gender: {}, regions: {}, districts: {}, types: {}, mahallas: [], top: [] };
+      // Diqqat: count() ni sum() bilan bitta so'rovda so'ralsa, Firestore "done" maydoni yo'q
+      // hujjatlarni (hali javob bermagan yoki eski profillar) sanamaydi. Shuning uchun alohida.
+      const cnt = async (...w) => (await getCountFromServer(query(c, ...w))).data().count || 0;
+      const agg = async (...w) => {
+        const [n, d] = await Promise.all([cnt(...w), getAggregateFromServer(query(c, ...w), { done: sum('done'), ans: sum('answered') }).then(x => x.data())]);
+        return { n, done: d.done || 0, ans: d.ans || 0 };
+      };
+      const st = { at: Date.now(), day: tashkentDay(), total: 0, gender: {}, regions: {}, districts: {}, types: {}, mahallas: [], top: [] };
       let step = 0; const tick = () => onStep?.(++step);
-      st.total = (await agg()).n; tick();
-      for (const g of ['m', 'f']) { st.gender[g] = (await agg(where('gender', '==', g))).n; tick(); }
+      st.total = await cnt(); tick();
+      for (const g of ['m', 'f']) { st.gender[g] = await cnt(where('gender', '==', g)); tick(); }
       await pool(TYPES, 9, async t => { st.types[t] = await agg(where('type', '==', t)); tick(); });
       await pool(Object.keys(REGIONS), 14, async r => { st.regions[r] = await agg(where('region', '==', r)); tick(); });
       const dl = []; for (const r in REGIONS) if (st.regions[r].n) for (const d of REGIONS[r]) dl.push([r, d]);
@@ -597,9 +618,27 @@ async function firebaseBackend() {
       await pool(ml, 25, async ([r, d, m]) => { const a = await agg(where('mahalla', '==', m), where('district', '==', d)); if (a.n) mh.push({ r, d, m, ...a }); tick(); });
       st.mahallas = mh.sort((a, b) => b.done - a.done || b.n - a.n).slice(0, 30);
       st.top = rows(await getDocs(query(c, orderBy('done', 'desc'), limit(20)))).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, mahalla: s.mahalla, type: s.type, gender: s.gender || '', done: s.done || 0, ans: s.answered || 0 }));
-      await setDoc(doc(db, 'stats', 'current'), st);
+      const b = writeBatch(db);
+      b.set(doc(db, 'stats', 'current'), st); b.set(doc(db, 'statsDaily', st.day), st);
+      await b.commit();
       return st;
     },
+    // Kuniga bir marta (Toshkent vaqti 00:00 dan keyin), admin panel ochilganda o'zi hisoblanadi.
+    // Ikki admin bir vaqtda ochsa, "qulf" hujjati bittasigagina ruxsat beradi.
+    async autoStats(onStep) {
+      const today = tashkentDay();
+      const cur = await getDoc(doc(db, 'stats', 'current'));
+      if (cur.exists() && cur.data().day === today) return null;
+      const lockRef = doc(db, 'statsLock', 'run');
+      const got = await runTransaction(db, async t => {
+        const l = await t.get(lockRef), d = l.exists() ? l.data() : null;
+        if (d && d.day === today && d.by !== uid() && Date.now() - d.at < 10 * 60 * 1000) return false;
+        t.set(lockRef, { by: uid(), at: Date.now(), day: today }); return true;
+      });
+      if (!got) return null;
+      return api.refreshStats(onStep);
+    },
+    async history(n = 8) { return rows(await getDocs(query(collection(db, 'statsDaily'), orderBy('day', 'desc'), limit(n)))); },
     revoke: id => deleteDoc(doc(db, 'admins', id)),
     // ---- yangiliklar ----
     async news(n = 20, beforeAt = null) {
@@ -664,12 +703,13 @@ async function firebaseBackend() {
         list.slice(i, i + 400).forEach(({ id, ...d }) => b.set(doc(db, 'sardors', id), d));
         await b.commit(); onStep?.(Math.min(i + 400, list.length), list.length);
       }
+      await api.refreshStats();
     },
     async deleteDemo(onStep) {
       let n = 0;
       for (;;) {
         const snap = await getDocs(query(collection(db, 'sardors'), where('demo', '==', true), limit(400)));
-        if (snap.empty) return n;
+        if (snap.empty) { await api.refreshStats(); return n; }
         const b = writeBatch(db); snap.docs.forEach(d => b.delete(d.ref)); await b.commit();
         n += snap.size; onStep?.(n);
       }
