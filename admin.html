@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Sardorlar tarmog'i: admin panel</title>
+<meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+.nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
+.nav button{flex:none;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.nav button[aria-selected=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.need-item{border-left:4px solid var(--need);padding-left:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Demo rejim. Super admin sifatida sinash uchun <b>super@demo.uz</b> bilan kiring (parol shart emas). <a href="index.html">Sardor sahifasiga</a></div>
+<header class="top"><div class="in">
+  <div class="logo"><img src="logo.jpg" alt="O'zbekiston Bolalar Tashkiloti"></div>
+  <div><h1 style="font-size:24px;margin:0">Admin panel</h1><small>Sardorlar tarmog'i</small></div>
+  <div class="who" id="who" hidden><span id="whoName"></span> <span class="tag" id="whoRole" style="background:#fff"></span><button class="ghost" id="outBtn" style="min-height:38px;padding:6px 12px">Chiqish</button></div>
+</div></header>
+<nav class="nav" id="nav" hidden role="tablist">
+  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
+</nav>
+<main class="wrap" style="padding-bottom:40px">
+  <p id="loading" class="empty">Yuklanmoqda...</p>
+
+  <section id="vAuth" hidden><div class="card" style="max-width:480px;margin:0 auto">
+    <h2>Admin sifatida kirish</h2>
+    <p class="muted">Super admin Google orqali kiradi. Boshqa adminlar sardor sahifasidagi o'z akkauntlari bilan kiradi.</p>
+    <button class="ghost full" id="gBtn" type="button">Google orqali kirish</button>
+    <form id="authForm" novalidate>
+      <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email">
+      <label for="aPw">Parol</label><input id="aPw" type="password" autocomplete="current-password">
+      <div class="err" id="authErr"></div>
+      <button class="full" id="authBtn">Kirish</button>
+    </form>
+  </div></section>
+
+  <section id="vDenied" hidden><div class="card empty">
+    <h2>Ruxsat yo'q</h2><p>Bu akkauntda admin huquqi yo'q. Admin huquqini faqat super admin beradi.</p>
+    <a class="btn ghost" href="index.html">Sardor sahifasiga o'tish</a>
+  </div></section>
+
+  <!-- Boshqaruv -->
+  <section id="vDash" hidden>
+    <div class="hero" style="margin-bottom:14px">
+      <div class="card stat"><b id="kSardor">…</b><span>ro'yxatdan o'tgan sardor</span></div>
+      <div class="card stat"><b id="kTasks">…</b><span>yuborilgan topshiriq</span></div>
+      <div class="card stat"><b id="kRate">…</b><span>oxirgi topshiriqlar bajarilishi</span></div>
+      <div class="card stat"><b id="kNeed" style="color:var(--need)">…</b><span>resurs so'rovi kutmoqda</span></div>
+    </div>
+    <div class="card"><h2>Resurs so'rovlari</h2><p class="muted">Sardor topshiriqni bajarish uchun nima yetishmayotganini yozgan. Bular samarali ishlash uchun birinchi navbatda hal qilinadigan masalalar.</p><div id="needList"></div></div>
+    <div class="card"><h2>Oxirgi topshiriqlar natijasi</h2><div id="lastTasks"></div></div>
+    <div class="row">
+      <div class="card"><h2>Viloyatlar bo'yicha sardorlar</h2><div class="bars" id="regBars"></div></div>
+      <div class="card"><h2>Yo'nalishlar bo'yicha</h2><div class="bars" id="typeBars"></div></div>
+    </div>
+  </section>
+
+  <!-- Topshiriq yuborish -->
+  <section id="vSend" hidden><div class="card" style="max-width:720px">
+    <h2>Yangi topshiriq</h2>
+    <form id="sendForm" novalidate>
+      <label for="tTitle">Topshiriq nomi</label><input id="tTitle" maxlength="150" placeholder="Masalan: Mahallada kitobxonlik kechasi o'tkazing">
+      <label for="tBody">Batafsil</label><textarea id="tBody" maxlength="2000" placeholder="Nima qilish kerak, qancha odam, natijani qanday ko'rsatish"></textarea>
+      <div class="row">
+        <div><label for="tRegion">Kimga: viloyat</label><select id="tRegion"></select></div>
+        <div><label for="tType">Kimga: yo'nalish</label><select id="tType"></select></div>
+        <div><label for="tDeadline">Muddat (ixtiyoriy)</label><input id="tDeadline" type="date"></div>
+      </div>
+      <p class="muted" id="tReach"></p>
+      <div class="err" id="sendErr"></div>
+      <button id="sendBtn">Topshiriqni yuborish</button>
+    </form>
+  </div></section>
+
+  <!-- Javoblar -->
+  <section id="vRep" hidden>
+    <div class="card">
+      <label for="rTask">Topshiriq</label><select id="rTask"></select>
+      <div id="rHead"></div>
+    </div>
+    <div class="card" id="rRegCard" hidden><h3>Viloyatlar kesimida</h3><div class="bars" id="rRegBars"></div></div>
+    <div class="chips" id="rFilter" style="margin-bottom:12px">
+      <button class="chip" data-f="" aria-pressed="true">Hammasi</button><button class="chip" data-f="done" aria-pressed="false">Bajarildi</button><button class="chip" data-f="not_done" aria-pressed="false">Bajarilmadi</button><button class="chip" data-f="no_resources" aria-pressed="false">Resurs yetishmayapti</button>
+    </div>
+    <div class="card scroll"><table class="stack"><thead><tr><th>Sardor</th><th>Hudud</th><th>Natija</th><th>Izoh</th><th>Isbot</th><th>Telefon</th></tr></thead><tbody id="rRows"></tbody></table></div>
+  </section>
+
+  <!-- Sardorlar -->
+  <section id="vList" hidden>
+    <div class="card">
+      <div class="row">
+        <div><label for="lQ">Ism</label><input id="lQ" type="search" placeholder="Ism bo'yicha"></div>
+        <div><label for="lRegion">Viloyat</label><select id="lRegion"></select></div>
+        <div><label for="lDistrictIn">Tuman yoki shahar</label><div id="lDistrict"></div></div>
+        <div><label for="lMahallaIn">Mahalla</label><div id="lMahalla"></div></div>
+        <div><label for="lType">Yo'nalish</label><select id="lType"></select></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center"><button class="ghost" id="lCopy" type="button">Ro'yxatni nusxalash (CSV)</button><span class="muted" id="lCount"></span></div>
+    </div>
+    <div class="card scroll"><table class="stack"><thead><tr><th>Ism</th><th>Yo'nalish</th><th>Hudud</th><th>Telefon</th><th>Telegram</th><th>Uy</th></tr></thead><tbody id="lRows"></tbody></table></div>
+  </section>
+
+  <!-- Adminlar -->
+  <section id="vAdm" hidden>
+    <div class="card" style="max-width:720px">
+      <h2>Admin qo'shish</h2>
+      <p class="muted">Sardor avval sardor sahifasida ro'yxatdan o'tgan bo'lishi kerak. U ro'yxatda yozgan telefon raqamini kiriting. Raqamlar SMS bilan tasdiqlanmagan, shuning uchun admin huquqini faqat o'zingiz taniydigan odamga bering.</p>
+      <form id="findForm" novalidate style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div style="flex:1 1 220px"><label for="pPhone">Telefon raqami</label><input id="pPhone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></div>
+        <button id="findBtn">Qidirish</button>
+      </form>
+      <div class="err" id="findErr"></div>
+      <div id="found"></div>
+    </div>
+    <div class="card" style="max-width:720px"><h2>Adminlar</h2><div id="admList"></div></div>
+    <div class="card" style="max-width:720px">
+      <h2>Sinov ma'lumotlari</h2>
+      <p class="muted">Sinov hisoblari katalog, filtr va statistikani to'liq ko'rish uchun. Ular saytda oddiy sardordek ko'rinadi, lekin ular nomidan hech kim kira olmaydi va javob bera olmaydi. Haqiqiy sardorlarni ulashdan oldin hammasini o'chiring.</p>
+      <p id="demoInfo"><b>Demo hisoblar: …</b></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="ghost" id="demoLoad" type="button">Demo ma'lumotlarni yuklash</button>
+        <button class="danger" id="demoDel" type="button">Hamma demo hisoblarni o'chirish</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
+
+<script type="module">
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js';
+{
+  let api, user, role = 'none', tasks = [], listCache = [];
+  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', adminlar: 'vAdm' };
+  const all = ['vAuth', 'vDenied', ...Object.values(views)];
+  const show = v => { $('loading').hidden = true; all.forEach(x => $(x).hidden = x !== v); };
+  const ask = (t, b, yes = 'Ha') => new Promise(res => {
+    $('askT').textContent = t; $('askB').textContent = b; $('askYes').textContent = yes;
+    $('askYes').onclick = () => { $('askDlg').close(); res(true); }; $('askNo').onclick = () => { $('askDlg').close(); res(false); };
+    $('askDlg').showModal();
+  });
+  const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+  const bars = (rows, unit = '') => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.map(([k, v, extra]) => `<div class="bar"><span>${esc(k)}</span><div class="tr"><i style="width:${v * 100 / max}%"></i></div><em>${v}${unit}${extra || ''}</em></div>`).join(''); };
+  const split = c => c.total ? `<div class="split" title="Bajarildi ${c.done}, bajarilmadi ${c.not_done}, resurs ${c.no_resources}"><i class="ok" style="width:${pct(c.done, c.total)}%"></i><i class="need" style="width:${pct(c.no_resources, c.total)}%"></i><i class="no" style="width:${pct(c.not_done, c.total)}%"></i></div>` : '<div class="split"></div>';
+  const legend = c => `<span class="tag ok">Bajarildi ${c.done}</span> <span class="tag need">Resurs ${c.no_resources}</span> <span class="tag no">Bajarilmadi ${c.not_done}</span> <span class="muted">· jami ${c.total} javob</span>`;
+  const target = t => `${t.region === 'all' ? 'Butun respublika' : esc(t.region)} · ${t.type === 'all' ? "barcha yo'nalishlar" : esc(t.type)}`;
+
+  // --- kirish ---
+  $('authForm').addEventListener('submit', async e => { e.preventDefault(); $('authErr').textContent = ''; try { await api.signIn($('aEmail').value, $('aPw').value); } catch (er) { $('authErr').textContent = errText(er); } });
+  $('gBtn').onclick = async () => { try { await api.google(); } catch (er) { $('authErr').textContent = errText(er); } };
+  $('outBtn').onclick = () => api.signOut();
+
+  // --- boshqaruv ---
+  async function loadDash() {
+    try {
+      tasks = await api.tasks();
+      $('kTasks').textContent = tasks.length;
+      const [total, regs, typs] = await Promise.all([
+        api.count(), Promise.all(Object.keys(REGIONS).map(async r => [r, await api.count({ region: r })])), Promise.all(TYPES.map(async t => [t, await api.count({ type: t })]))]);
+      $('kSardor').textContent = total;
+      $('regBars').innerHTML = bars(regs.sort((a, b) => b[1] - a[1]));
+      $('typeBars').innerHTML = bars(typs.sort((a, b) => b[1] - a[1]));
+      const last = tasks.slice(0, 6);
+      const counts = await Promise.all(last.map(t => api.taskCounts(t.id)));
+      const sum = counts.reduce((a, c) => ({ done: a.done + c.done, total: a.total + c.total, need: a.need + c.no_resources }), { done: 0, total: 0, need: 0 });
+      $('kRate').textContent = sum.total ? pct(sum.done, sum.total) + '%' : '—';
+      $('kNeed').textContent = sum.need;
+      $('lastTasks').innerHTML = last.length ? last.map((t, i) => `<div style="margin:12px 0"><b>${esc(t.title)}</b> <span class="muted">· ${target(t)} · ${fmtDate(t.at)}</span>${split(counts[i])}${legend(counts[i])}</div>`).join('') : '<p class="empty">Hali topshiriq yuborilmagan.</p>';
+      const needs = (await Promise.all(last.map(t => api.reports(t.id, 'no_resources').then(rs => rs.map(r => ({ ...r, title: t.title })))))).flat().sort((a, b) => b.at - a.at).slice(0, 15);
+      $('needList').innerHTML = needs.length ? needs.map(r => `<div class="need-item"><b>${esc(r.name)}</b> <span class="muted">· ${esc(r.region)}, ${esc(r.district)} · ${esc(showPhone(r.phone))}</span><div>${esc(r.comment || '')}</div><div class="muted">Topshiriq: ${esc(r.title)}</div></div>`).join('') : '<p class="muted">Hozircha resurs so\'rovi yo\'q.</p>';
+    } catch (er) { toast(errText(er), true); }
+  }
+
+  // --- topshiriq yuborish ---
+  $('tRegion').innerHTML = '<option value="all">Butun respublika</option>' + Object.keys(REGIONS).map(r => `<option>${esc(r)}</option>`).join('');
+  $('tType').innerHTML = `<option value="all">Barcha yo'nalishlar</option>` + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
+  async function reach() {
+    const f = {}; if ($('tRegion').value !== 'all') f.region = $('tRegion').value; if ($('tType').value !== 'all') f.type = $('tType').value;
+    try { $('tReach').textContent = `Bu topshiriq hozir ${await api.count(f)} ta sardorga boradi.`; } catch { $('tReach').textContent = ''; }
+  }
+  $('tRegion').onchange = reach; $('tType').onchange = reach;
+  $('sendForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('sendErr').textContent = '';
+    const t = { title: $('tTitle').value.trim(), body: $('tBody').value.trim(), deadline: $('tDeadline').value || '', region: $('tRegion').value, type: $('tType').value };
+    if (t.title.length < 3) { $('sendErr').textContent = 'Topshiriq nomini yozing.'; return; }
+    if (!await ask('Topshiriqni yuborasizmi?', `"${t.title}" ${$('tReach').textContent.replace('Bu topshiriq hozir ', '').replace(' boradi.', '')} yuboriladi.`, 'Yuborish')) return;
+    $('sendBtn').disabled = true;
+    try { await api.createTask(t); toast('Topshiriq yuborildi.'); $('sendForm').reset(); reach(); }
+    catch (er) { $('sendErr').textContent = errText(er); }
+    $('sendBtn').disabled = false;
+  });
+
+  // --- javoblar ---
+  let rFilter = '';
+  async function loadRepTasks() {
+    tasks = await api.tasks();
+    const keep = $('rTask').value;
+    $('rTask').innerHTML = tasks.length ? tasks.map(t => `<option value="${esc(t.id)}">${esc(t.title)} (${fmtDate(t.at)})</option>`).join('') : '<option value="">Topshiriq yo\'q</option>';
+    if (keep && tasks.some(t => t.id === keep)) $('rTask').value = keep;
+    loadRep();
+  }
+  async function loadRep() {
+    const id = $('rTask').value, t = tasks.find(x => x.id === id);
+    $('rRegCard').hidden = true;
+    if (!t) { $('rHead').innerHTML = ''; $('rRows').innerHTML = ''; return; }
+    try {
+      const c = await api.taskCounts(id);
+      $('rHead').innerHTML = `<p class="muted" style="margin-top:10px">${target(t)}${t.deadline ? ' · muddat ' + esc(t.deadline) : ''} · ${esc(t.byName || '')}</p>${t.body ? `<p>${esc(t.body)}</p>` : ''}${split(c)}${legend(c)}
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="ghost" id="rRegBtn" type="button">Viloyatlar kesimida ko'rish</button><button class="danger" id="rDel" type="button">Topshiriqni o'chirish</button></div>`;
+      $('rRegBtn').onclick = () => regBreak(id);
+      $('rDel').onclick = async () => { if (await ask("Topshiriqni o'chirasizmi?", 'Sardorlar uni boshqa ko\'rmaydi. Buni qaytarib bo\'lmaydi.', "O'chirish")) { try { await api.deleteTask(id); toast("O'chirildi."); loadRepTasks(); } catch (er) { toast(errText(er), true); } } };
+      const rs = await api.reports(id, rFilter);
+      $('rRows').innerHTML = rs.length ? rs.map(r => { const st = STATUS[r.status] || { t: r.status, c: '' }; return `<tr><td><b>${esc(r.name)}</b><br><span class="muted">${esc(r.type)}</span></td><td>${esc(r.region)}, ${esc(r.district)}</td><td><span class="tag ${st.c}">${esc(st.t)}</span></td><td>${esc(r.comment || '')}</td><td>${r.proof ? `<a href="${esc(r.proof)}" target="_blank" rel="noopener">Telegram post</a>` : ''}</td><td>${esc(showPhone(r.phone))}</td></tr>`; }).join('') : '<tr><td colspan="6" class="empty">Javob yo\'q.</td></tr>';
+    } catch (er) { toast(errText(er), true); }
+  }
+  async function regBreak(id) {
+    $('rRegCard').hidden = false; $('rRegBars').innerHTML = '<p class="muted">Hisoblanmoqda...</p>';
+    try {
+      const rows = await Promise.all(Object.keys(REGIONS).map(async r => { const c = await api.taskCounts(id, { region: r }); return [r, c.done, ` / ${c.total}`]; }));
+      const shown = rows.filter(r => r[2] !== ' / 0').sort((a, b) => b[1] - a[1]);
+      $('rRegBars').innerHTML = shown.length ? '<p class="muted">Bajarilgan / jami javob</p>' + bars(shown) : '<p class="muted">Javob yo\'q.</p>';
+    } catch (er) { toast(errText(er), true); }
+  }
+  $('rTask').onchange = loadRep;
+  $('rFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; rFilter = b.dataset.f; [...$('rFilter').children].forEach(x => x.setAttribute('aria-pressed', x === b)); loadRep(); });
+
+  // --- sardorlar ---
+  const lC = cascade($('lRegion'), $('lDistrict'), $('lMahalla'), { all: true });
+  $('lType').innerHTML = '<option value="">Hammasi</option>' + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
+  let lT;
+  async function loadList() {
+    try {
+      listCache = await api.search({ region: $('lRegion').value, district: $('lDistrict').value, mahalla: $('lMahalla').value, type: $('lType').value, q: $('lQ').value });
+      $('lCount').textContent = `${listCache.length} ta ko'rsatilmoqda` + (listCache.length >= 300 ? " (ko'pi bilan 300 ta, aniqroq tanlang)" : '');
+      $('lRows').innerHTML = listCache.length ? listCache.map(s => `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.type)}</td><td>${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</td><td>${esc(showPhone(s.phone))}</td><td>${s.telegram ? `<a href="${esc(tgLink(s.telegram))}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}</td><td><button class="plain" data-house="${esc(s.id)}">Ko'rish</button></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Hech kim topilmadi.</td></tr>';
+    } catch (er) { toast(errText(er), true); }
+  }
+  ['lRegion', 'lDistrict', 'lMahalla', 'lType'].forEach(i => $(i).addEventListener('change', loadList));
+  $('lQ').addEventListener('input', () => { clearTimeout(lT); lT = setTimeout(loadList, 350); });
+  $('lRows').addEventListener('click', async e => { const b = e.target.closest('[data-house]'); if (!b) return; try { const p = await api.priv(b.dataset.house); b.outerHTML = esc(p.house || "yozilmagan"); } catch (er) { toast(errText(er), true); } });
+  $('lCopy').onclick = async () => {
+    const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = ['Ism,Telefon,Telegram,Viloyat,Tuman,Mahalla,Yo\'nalish', ...listCache.map(s => [s.name, '+' + s.phone, s.telegram, s.region, s.district, s.mahalla, s.type].map(q).join(','))].join('\n');
+    try { await navigator.clipboard.writeText(csv); toast(`${listCache.length} ta sardor nusxalandi. Excel yoki Google Sheets ga qo'ying.`); } catch { toast("Nusxalab bo'lmadi.", true); }
+  };
+
+  // --- adminlar ---
+  async function loadAdmins() {
+    try {
+      const list = await api.admins();
+      $('admList').innerHTML = list.length ? list.map(a => `<div class="person" style="margin:10px 0"><div class="av">${esc((a.name || '?')[0])}</div><div class="c"><b>${esc(a.name)}</b><span class="muted">${esc(showPhone(a.phone))} · ${fmtDate(a.at)} dan beri</span></div><button class="danger" data-rev="${esc(a.uid)}" data-n="${esc(a.name)}">Olib tashlash</button></div>`).join('') : '<p class="muted">Hozircha faqat siz (super admin).</p>';
+    } catch (er) { toast(errText(er), true); }
+  }
+  async function loadDemoInfo() {
+    try { const n = await api.demoCount(); $('demoInfo').innerHTML = `<b>Demo hisoblar: ${n.toLocaleString('uz-UZ')}</b>`; $('demoDel').disabled = !n; }
+    catch (er) { $('demoInfo').textContent = errText(er); }
+  }
+  $('demoLoad').onclick = async () => {
+    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "1563 ta sinov sardori qo'shiladi (telefonlari 998 00 bilan boshlanadi). Bor bo'lsa, ustidan yoziladi.", 'Yuklash')) return;
+    const b = $('demoLoad'); b.disabled = true;
+    try { await api.loadDemo((d, t) => b.textContent = `Yuklanmoqda: ${d} / ${t}`); toast("Demo ma'lumotlar yuklandi."); }
+    catch (er) { toast(errText(er), true); }
+    b.disabled = false; b.textContent = "Demo ma'lumotlarni yuklash"; loadDemoInfo();
+  };
+  $('demoDel').onclick = async () => {
+    if (!await ask("Hamma demo hisoblarni o'chirasizmi?", "Barcha sinov sardorlari butunlay o'chiriladi. Haqiqiy sardorlarga tegilmaydi.", "O'chirish")) return;
+    const b = $('demoDel'); b.disabled = true;
+    try { const n = await api.deleteDemo(k => b.textContent = `O'chirilmoqda: ${k}`); toast(`${n} ta demo hisob o'chirildi.`); }
+    catch (er) { toast(errText(er), true); }
+    b.textContent = "Hamma demo hisoblarni o'chirish"; loadDemoInfo();
+  };
+  $('admList').addEventListener('click', async e => { const b = e.target.closest('[data-rev]'); if (!b) return; if (await ask('Admin huquqini olasizmi?', `${b.dataset.n} endi admin panelga kira olmaydi.`, 'Olib tashlash')) { try { await api.revoke(b.dataset.rev); toast('Admin huquqi olindi.'); loadAdmins(); } catch (er) { toast(errText(er), true); } } });
+  $('findForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('findErr').textContent = ''; $('found').innerHTML = '';
+    const ph = normPhone($('pPhone').value); if (!ph) { $('findErr').textContent = "Telefon raqamini to'liq yozing."; return; }
+    try {
+      const s = await api.byPhone(ph);
+      if (!s) { $('findErr').textContent = "Bu raqam bilan ro'yxatdan o'tgan sardor topilmadi."; return; }
+      $('found').innerHTML = `<div class="card person" style="margin-top:12px"><div class="av">${esc(s.name[0])}</div><div class="c"><b>${esc(s.name)}</b><span class="muted">${esc(s.type)} · ${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</span></div><button id="grantBtn">Admin qilish</button></div>`;
+      $('grantBtn').onclick = async () => { if (!await ask('Admin qilasizmi?', `${s.name} (${showPhone(s.phone)}) topshiriq yubora oladi va barcha javoblarni ko'radi.`, 'Admin qilish')) return; try { await api.grant(s); toast(`${s.name} endi admin.`); $('found').innerHTML = ''; $('pPhone').value = ''; loadAdmins(); } catch (er) { toast(errText(er), true); } };
+    } catch (er) { $('findErr').textContent = errText(er); }
+  });
+
+  // --- yo'naltirish ---
+  function route() {
+    if (!user) { show('vAuth'); $('nav').hidden = true; $('who').hidden = true; return; }
+    $('who').hidden = false; $('whoName').textContent = user.email || ''; $('whoRole').textContent = role === 'super' ? 'Super admin' : role === 'admin' ? 'Admin' : '';
+    if (role !== 'super' && role !== 'admin') { show('vDenied'); $('nav').hidden = true; return; }
+    $('nav').hidden = false; $('navAdmins').hidden = role !== 'super';
+    let h = location.hash.slice(1); if (!views[h] || (h === 'adminlar' && role !== 'super')) h = 'boshqaruv';
+    [...$('nav').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
+    show(views[h]);
+    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
+  }
+  $('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
+  addEventListener('hashchange', route);
+  try { api = await connect(); } catch (e) { $('loading').textContent = "Serverga ulanib bo'lmadi."; throw e; }
+  if (api.mode === 'demo') $('demoBar').hidden = false;
+  api.onAuth(async u => { user = u; role = u ? await api.role() : 'none'; route(); });
+}
+</script>
+</body>
+</html>

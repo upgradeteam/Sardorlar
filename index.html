@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sardorlar tarmog'i</title>
+<meta name="claude:search" content="Mahalla sardorlari uchun veb-ilova: ro'yxatdan o'tish, admin yuborgan topshiriqlarga javob berish va boshqa sardorlarni viloyat, yo'nalish yoki ism bo'yicha topish. Ko'k sarlavhali, telefonga moslangan, pastda uchta bo'limli menyu. Sardor network web app, volunteer task tracker and leader directory.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>Demo rejim: ma'lumot faqat shu brauzerda saqlanadi, sinov ma'lumotlari ko'rsatilgan. <a href="admin.html">Admin panelni sinab ko'rish</a> · <a href="#" id="resetDemo">Demoni tozalash</a></div>
+<header class="top"><div class="in">
+  <div class="logo"><img src="logo.jpg" alt="O'zbekiston Bolalar Tashkiloti"></div>
+  <div><h1 style="font-size:24px;margin:0">Sardorlar tarmog'i</h1><small>Mahalla sardorlari bilan samarali ishlash</small></div>
+  <div class="who" id="who" hidden><span id="whoName"></span><button class="ghost" id="outBtn" style="min-height:38px;padding:6px 12px">Chiqish</button></div>
+</div></header>
+
+<main class="wrap">
+  <p id="loading" class="empty">Yuklanmoqda...</p>
+
+  <!-- 1. Akkaunt -->
+  <section id="vAuth" hidden>
+    <div class="card" style="max-width:520px;margin:0 auto">
+      <div class="sw" role="tablist">
+        <button id="swUp" role="tab" aria-selected="true">Ro'yxatdan o'tish</button>
+        <button id="swIn" class="ghost" role="tab" aria-selected="false">Kirish</button>
+      </div>
+      <h2 id="authTitle">Sardor sifatida ro'yxatdan o'ting</h2>
+      <p class="muted" id="authHint">Avval akkaunt yarating, keyin o'zingiz haqingizda ma'lumot kiritasiz.</p>
+      <button class="ghost full" id="gBtn" type="button"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Google orqali davom etish</button>
+      <p class="muted" style="text-align:center;margin:12px 0 0">yoki email bilan</p>
+      <form id="authForm" novalidate>
+        <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" required>
+        <label for="aPw">Parol</label><input id="aPw" type="password" autocomplete="new-password" minlength="6" required>
+        <div class="err" id="authErr"></div>
+        <button class="full" id="authBtn">Akkaunt yaratish</button>
+        <button type="button" class="plain full" id="forgotBtn" hidden>Parolni unutdim</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. Ro'yxatdan o'tish / profil -->
+  <section id="vReg" hidden>
+    <div class="card" style="max-width:720px;margin:0 auto">
+      <h2 id="regTitle">Sardor ro'yxatidan o'tish</h2>
+      <p class="muted" id="regHint">Ma'lumotlaringiz sizga mos topshiriqlarni yuborish va boshqa sardorlar sizni topishi uchun kerak. Uy raqamingizni faqat adminlar ko'radi.</p>
+      <form id="regForm" novalidate>
+        <div class="row">
+          <div><label for="fName">Ism va familiya</label><input id="fName" autocomplete="name" required maxlength="80"></div>
+          <div><label for="fPhone">Telefon raqami</label><input id="fPhone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="tel" required></div>
+        </div>
+        <label for="fTg">Telegram (ixtiyoriy)</label><input id="fTg" placeholder="@username" maxlength="40">
+        <div class="row">
+          <div><label for="fRegion">Viloyat</label><select id="fRegion" required></select></div>
+          <div><label for="fDistrictIn">Tuman yoki shahar</label><div id="fDistrict"></div></div>
+        </div>
+        <div class="row">
+          <div><label for="fMahallaIn">Mahalla (MFY)</label><div id="fMahalla"></div><small class="muted">Yozing va ro'yxatdan tanlang. Topilmasa, nomini to'liq yozing.</small></div>
+          <div><label for="fHouse">Uy raqami</label><input id="fHouse" placeholder="Masalan: 12" maxlength="40"></div>
+        </div>
+        <label id="typeLbl">Sardor yo'nalishi</label>
+        <div class="chips" id="fType" role="group" aria-labelledby="typeLbl"></div>
+        <div class="err" id="regErr"></div>
+        <button class="full" id="regBtn" style="margin-top:8px">Ro'yxatdan o'tish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. Topshiriqlar -->
+  <section id="vTasks" hidden>
+    <div class="card" style="background:var(--blue);color:#fff;border:0">
+      <h2 id="hello">Salom!</h2>
+      <div class="hero">
+        <div class="stat"><b id="sPending">0</b><span style="color:#d7ecf7">javob kutayotgan topshiriq</span></div>
+        <div class="stat"><b id="sDone">0</b><span style="color:#d7ecf7">bajarilgan</span></div>
+        <div class="stat"><b id="sNeed">0</b><span style="color:#d7ecf7">resurs so'ralgan</span></div>
+      </div>
+    </div>
+    <a class="card btn ghost full" href="#sardorlar" style="justify-content:space-between;color:var(--blue2)">Boshqa sardorlarni topish: viloyat, yo'nalish yoki ism bo'yicha <span aria-hidden="true">→</span></a>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px">
+      <h2 style="margin:0">Topshiriqlar</h2>
+      <button class="plain" id="notifBtn" type="button">Bildirishnomalarni yoqish</button>
+    </div>
+    <div class="list" id="taskList"></div>
+  </section>
+
+  <!-- 4. Sardorlar katalogi -->
+  <section id="vDir" hidden>
+    <h2>Sardorlar katalogi</h2>
+    <p class="muted">Hamkorlik uchun boshqa mahalla sardorlarini toping va ular bilan bog'laning.</p>
+    <div class="card">
+      <label for="dQ">Ism bo'yicha qidirish</label><input id="dQ" type="search" placeholder="Masalan: Dilnoza">
+      <div class="row">
+        <div><label for="dRegion">Viloyat</label><select id="dRegion"></select></div>
+        <div><label for="dDistrictIn">Tuman yoki shahar</label><div id="dDistrict"></div></div>
+        <div><label for="dMahallaIn">Mahalla</label><div id="dMahalla"></div></div>
+        <div><label for="dType">Yo'nalish</label><select id="dType"></select></div>
+      </div>
+    </div>
+    <p class="muted" id="dCount"></p>
+    <div class="list" id="dirList"></div>
+  </section>
+</main>
+
+<nav class="tabs" id="tabs" hidden>
+  <button data-v="topshiriqlar" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/></svg>Topshiriqlar<span class="badge" id="badge" hidden></span></button>
+  <button data-v="sardorlar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4.2 4 1.8 4.5 4.5"/></svg>Sardorlar</button>
+  <button data-v="profil" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</button>
+</nav>
+
+<dialog id="repDlg"><form class="in" id="repForm" method="dialog" novalidate>
+  <h3 id="repTitle"></h3>
+  <p class="muted" id="repBody"></p>
+  <label>Natija</label>
+  <div class="status3" id="repStatus">
+    <button type="button" class="ok" data-s="done" aria-pressed="false">Bajarildi</button>
+    <button type="button" class="no" data-s="not_done" aria-pressed="false">Bajarilmadi</button>
+    <button type="button" class="need" data-s="no_resources" aria-pressed="false">Resurs yetishmayapti</button>
+  </div>
+  <label for="repComment" id="repCLbl">Izoh</label>
+  <textarea id="repComment" maxlength="500" placeholder="Nima qilindi, nechta odam qatnashdi yoki nima yetishmayapti?"></textarea>
+  <label for="repProof">Telegram post havolasi (isbot, ixtiyoriy)</label>
+  <input id="repProof" type="url" inputmode="url" placeholder="https://t.me/kanal_nomi/123">
+  <p class="muted">Post ustiga bosib turing, "Havolani nusxalash" ni tanlang va shu yerga qo'ying.</p>
+  <div class="err" id="repErr"></div>
+  <div class="act"><button type="button" class="ghost" id="repCancel">Bekor qilish</button><button id="repSave" type="submit">Javobni yuborish</button></div>
+</form></dialog>
+
+<script type="module">
+import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js';
+{
+  let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
+  const views = ['vAuth', 'vReg', 'vTasks', 'vDir'];
+  const show = v => { $('loading').hidden = true; views.forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); };
+  const regC = cascade($('fRegion'), $('fDistrict'), $('fMahalla'));
+  const dirC = cascade($('dRegion'), $('dDistrict'), $('dMahalla'), { all: true, allText: 'Hammasi' });
+  $('dType').innerHTML = '<option value="">Hammasi</option>' + TYPES.map(t => `<option>${esc(t)}</option>`).join('');
+  $('fType').innerHTML = TYPES.map(t => `<button type="button" class="chip" aria-pressed="false">${esc(t)}</button>`).join('');
+  const setType = t => { type = t; [...$('fType').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === t)); };
+  $('fType').addEventListener('click', e => { if (e.target.matches('.chip')) setType(e.target.textContent); });
+
+  // --- akkaunt ---
+  const setMode = m => {
+    mode = m;
+    $('swUp').className = m === 'up' ? '' : 'ghost'; $('swIn').className = m === 'in' ? '' : 'ghost';
+    $('swUp').setAttribute('aria-selected', m === 'up'); $('swIn').setAttribute('aria-selected', m === 'in');
+    $('authTitle').textContent = m === 'up' ? "Sardor sifatida ro'yxatdan o'ting" : 'Akkauntingizga kiring';
+    $('authHint').textContent = m === 'up' ? "Avval akkaunt yarating, keyin o'zingiz haqingizda ma'lumot kiritasiz." : "Ro'yxatdan o'tgan email va parolingizni kiriting.";
+    $('authBtn').textContent = m === 'up' ? 'Akkaunt yaratish' : 'Kirish';
+    $('aPw').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+    $('forgotBtn').hidden = m === 'up'; $('authErr').textContent = '';
+  };
+  $('swUp').onclick = () => setMode('up'); $('swIn').onclick = () => setMode('in');
+  const busy = (b, on) => { b.disabled = on; };
+  $('authForm').addEventListener('submit', async e => {
+    e.preventDefault(); $('authErr').textContent = ''; busy($('authBtn'), true);
+    try { await (mode === 'up' ? api.signUp : api.signIn)($('aEmail').value, $('aPw').value); }
+    catch (er) { $('authErr').textContent = errText(er); }
+    busy($('authBtn'), false);
+  });
+  $('gBtn').onclick = async () => { $('authErr').textContent = ''; try { await api.google(); } catch (er) { $('authErr').textContent = errText(er); } };
+  $('forgotBtn').onclick = async () => {
+    const em = $('aEmail').value.trim(); if (!em) { $('authErr').textContent = 'Avval emailingizni yozing.'; return; }
+    try { await api.reset(em); toast('Parolni tiklash havolasi emailingizga yuborildi.'); } catch (er) { $('authErr').textContent = errText(er); }
+  };
+  $('outBtn').onclick = () => api.signOut();
+
+  // --- ro'yxat ---
+  const fillReg = p => {
+    $('fName').value = p?.name || ''; $('fPhone').value = p ? showPhone(p.phone) : ''; $('fTg').value = p?.telegram ? '@' + p.telegram : '';
+    regC.set(p?.region, p?.district, p?.mahalla); $('fHouse').value = p?.house || ''; setType(p?.type || '');
+    $('regTitle').textContent = p ? 'Profilim' : "Sardor ro'yxatidan o'tish";
+    $('regBtn').textContent = p ? 'Saqlash' : "Ro'yxatdan o'tish";
+  };
+  $('regForm').addEventListener('submit', async e => {
+    e.preventDefault(); const err = $('regErr'); err.textContent = '';
+    const tgRaw = $('fTg').value.trim();
+    const p = { name: $('fName').value.trim().replace(/\s+/g, ' '), phone: normPhone($('fPhone').value), telegram: tgRaw ? (tgLink(tgRaw) || '').replace('https://t.me/', '') : '',
+      region: $('fRegion').value, district: regC.district(), mahalla: regC.mahalla(), house: $('fHouse').value.trim(), type };
+    const bad = p.name.length < 2 ? 'Ism va familiyani yozing.' : !p.phone ? "Telefon raqamini to'liq yozing: +998 va 9 ta raqam." : (tgRaw && !p.telegram) ? "Telegram username noto'g'ri: masalan @dilnoza_k." :
+      !p.region ? 'Viloyatni tanlang.' : p.district.length < 2 ? 'Tuman yoki shaharni tanlang.' : !p.mahalla ? 'Mahalla nomini yozing.' : !p.type ? "Yo'nalishingizni tanlang." : '';
+    if (bad) { err.textContent = bad; return; }
+    busy($('regBtn'), true);
+    try { const first = !profile; await api.saveProfile(p); profile = await api.profile(); if (first && !unwatch) unwatch = api.watchTasks(onTasks); toast(first ? "Ro'yxatdan o'tdingiz!" : 'Saqlandi.'); if (first) location.hash = 'topshiriqlar'; route(); }
+    catch (er) { err.textContent = errText(er); }
+    busy($('regBtn'), false);
+  });
+
+  // --- topshiriqlar ---
+  const myTasks = () => tasks.filter(t => forMe(t, profile));
+  async function loadMine(list) {
+    await Promise.all(list.filter(t => !(t.id in mine)).map(async t => { mine[t.id] = await api.myReport(t.id).catch(() => null); }));
+  }
+  function renderTasks() {
+    const list = myTasks();
+    const pend = list.filter(t => !mine[t.id]).length;
+    $('sPending').textContent = pend;
+    $('sDone').textContent = list.filter(t => mine[t.id]?.status === 'done').length;
+    $('sNeed').textContent = list.filter(t => mine[t.id]?.status === 'no_resources').length;
+    $('badge').hidden = !pend; $('badge').textContent = pend;
+    $('taskList').innerHTML = list.length ? list.map(t => {
+      const r = mine[t.id], st = r && STATUS[r.status];
+      const late = t.deadline && !r && t.deadline < today();
+      return `<article class="card task"><h3>${esc(t.title)}</h3>
+        <div class="meta">${st ? `<span class="tag ${st.c}">${esc(st.t)}</span>` : '<span class="tag need">Javob kutilmoqda</span>'}
+        <span class="tag">${t.type === 'all' ? "Barcha yo'nalishlar" : esc(t.type)}</span>
+        <span class="tag">${t.region === 'all' ? 'Butun respublika' : esc(t.region)}</span>
+        ${t.deadline ? `<span class="tag ${late ? 'no' : ''}">Muddat: ${esc(t.deadline)}</span>` : ''}</div>
+        ${t.body ? `<p>${esc(t.body)}</p>` : ''}
+        ${r?.comment ? `<p class="muted">Javobingiz: ${esc(r.comment)}</p>` : ''}
+        ${r?.proof ? `<p class="muted">Isbot: <a href="${esc(r.proof)}" target="_blank" rel="noopener">${esc(r.proof)}</a></p>` : ''}
+        <p class="muted">${esc(t.byName || 'Admin')} · ${fmtDate(t.at)}</p>
+        <button class="${r ? 'ghost' : ''}" data-rep="${esc(t.id)}">${r ? "Javobni o'zgartirish" : 'Javob berish'}</button></article>`;
+    }).join('') : '<div class="card empty">Hozircha sizga topshiriq yo\'q. Yangi topshiriq kelganda shu yerda chiqadi.</div>';
+  }
+  $('taskList').addEventListener('click', e => { const b = e.target.closest('[data-rep]'); if (b) openRep(b.dataset.rep); });
+  const setRS = s => { repStatus = s; [...$('repStatus').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); $('repCLbl').textContent = s === 'no_resources' ? 'Nima yetishmayapti?' : 'Izoh'; };
+  $('repStatus').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setRS(b.dataset.s); });
+  function openRep(id) {
+    current = tasks.find(t => t.id === id); if (!current) return;
+    const r = mine[id];
+    $('repTitle').textContent = current.title; $('repBody').textContent = current.body || '';
+    setRS(r?.status || ''); $('repComment').value = r?.comment || ''; $('repProof').value = r?.proof || ''; $('repErr').textContent = '';
+    $('repDlg').showModal();
+  }
+  $('repCancel').onclick = () => $('repDlg').close();
+  $('repForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const proof = $('repProof').value.trim(), comment = $('repComment').value.trim();
+    const bad = !repStatus ? 'Natijani tanlang.' : !validProof(proof) ? "Havola https://t.me/ bilan boshlanishi kerak." : (repStatus === 'no_resources' && !comment) ? 'Nima yetishmayotganini yozing.' : '';
+    if (bad) { $('repErr').textContent = bad; return; }
+    busy($('repSave'), true);
+    try { await api.saveReport(current.id, { status: repStatus, comment, proof }); mine[current.id] = { status: repStatus, comment, proof }; $('repDlg').close(); renderTasks(); toast('Javobingiz yuborildi.'); }
+    catch (er) { $('repErr').textContent = errText(er); }
+    busy($('repSave'), false);
+  });
+  $('notifBtn').onclick = async () => {
+    try { const p = await Notification.requestPermission(); toast(p === 'granted' ? "Sayt ochiq turganda yangi topshiriq haqida xabar beramiz." : "Brauzer ruxsat bermadi."); }
+    catch { toast("Bu brauzerda bildirishnoma ishlamaydi.", true); }
+  };
+  function onTasks(list) {
+    tasks = list;
+    if (knownIds) {
+      const fresh = list.filter(t => !knownIds.has(t.id) && forMe(t, profile));
+      if (fresh.length) {
+        toast('Yangi topshiriq: ' + fresh[0].title);
+        try { if (Notification.permission === 'granted') new Notification('Yangi topshiriq', { body: fresh[0].title }); } catch { }
+      }
+    }
+    knownIds = new Set(list.map(t => t.id));
+    loadMine(myTasks()).then(renderTasks);
+  }
+
+  // --- katalog ---
+  let dirTimer;
+  async function runDir() {
+    $('dirList').innerHTML = '<p class="empty">Qidirilmoqda...</p>';
+    try {
+      const list = await api.search({ region: $('dRegion').value, district: $('dDistrict').value, mahalla: $('dMahalla').value, type: $('dType').value, q: $('dQ').value });
+      const filt = !!($('dRegion').value || $('dType').value || $('dQ').value.trim());
+      $('dCount').textContent = list.length ? (filt ? `${list.length} ta sardor topildi` : "Yangi ro'yxatdan o'tganlar. Viloyat yoki yo'nalishni tanlab qidiring.") : '';
+      $('dirList').innerHTML = list.length ? list.map(s => {
+        const tg = tgLink(s.telegram);
+        return `<article class="card person"><div class="av" aria-hidden="true">${esc(s.name.trim()[0] || '?')}</div><div class="c">
+          <b>${esc(s.name)}</b><span class="tag">${esc(s.type)}</span>
+          <div class="muted" style="margin-top:4px">${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</div>
+          <div class="contact"><a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}</div></div></article>`;
+      }).join('') : '<div class="card empty">Hech kim topilmadi. Boshqa viloyat yoki yo\'nalishni tanlab ko\'ring.</div>';
+    } catch (er) { $('dirList').innerHTML = `<div class="card empty">${esc(errText(er))}</div>`; }
+  }
+  const dirLater = () => { clearTimeout(dirTimer); dirTimer = setTimeout(runDir, 350); };
+  ['dRegion', 'dDistrict', 'dMahalla', 'dType'].forEach(i => $(i).addEventListener('change', runDir));
+  $('dQ').addEventListener('input', dirLater);
+
+  // --- yo'naltirish ---
+  function route() {
+    if (!user) { show('vAuth'); $('tabs').hidden = true; $('who').hidden = true; return; }
+    $('who').hidden = false; $('whoName').textContent = profile?.name || user.email || '';
+    if (!profile) { fillReg(null); show('vReg'); $('tabs').hidden = true; return; }
+    $('tabs').hidden = false;
+    const h = location.hash.slice(1) || 'topshiriqlar';
+    [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
+    if (h === 'sardorlar') { show('vDir'); runDir(); }
+    else if (h === 'profil') { fillReg(profile); show('vReg'); }
+    else { $('hello').textContent = `Salom, ${profile.name.split(' ')[0]}!`; show('vTasks'); renderTasks(); }
+  }
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
+  addEventListener('hashchange', route);
+
+  let unwatch = null;
+  try { api = await connect(); }
+  catch (e) { $('loading').textContent = "Serverga ulanib bo'lmadi. Internetni tekshirib, sahifani yangilang."; throw e; }
+  if (api.mode === 'demo') { $('demoBar').hidden = false; $('resetDemo').onclick = e => { e.preventDefault(); api.resetDemo().then(() => toast('Demo tozalandi.')); }; }
+  api.onAuth(async u => {
+    user = u; profile = null; mine = {}; tasks = []; knownIds = null; if (unwatch) { unwatch(); unwatch = null; }
+    if (u) {
+      try { profile = await api.profile(); } catch (er) { toast(errText(er), true); }
+      if (profile) unwatch = api.watchTasks(onTasks);
+    }
+    route();
+  });
+}
+</script>
+</body>
+</html>
