@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=9';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=9';
+import { FIREBASE, EMULATOR } from './config.js?v=10';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=10';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -188,7 +188,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=9').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=10').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 

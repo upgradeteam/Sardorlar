@@ -7,8 +7,8 @@
 <title>Sardorlar tarmog'i: admin panel</title>
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=10">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
@@ -22,6 +22,8 @@
 <header class="top"><div class="in">
   <div class="logo"><img src="logo.jpg" alt="O'zbekiston Bolalar Tashkiloti"></div>
   <div class="grow"><h1>Admin panel</h1></div>
+  <a class="admin-pill" id="backBtn" href="index.html" title="Asosiy saytga qaytish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Saytga qaytish</a>
+  <button type="button" class="icon-btn" id="headOut" hidden aria-label="Chiqish" title="Chiqish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
   <button type="button" class="icon-btn" id="setBtn" aria-label="Sozlamalar" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </div></header>
 <nav class="nav" id="nav" hidden role="tablist">
@@ -170,10 +172,10 @@
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=9';
-import { mountChat } from './chat.js?v=9';
-import { mountStats } from './stats.js?v=9';
-import { glassAll, initTheme, initFont } from './core.js?v=9';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=10';
+import { mountChat } from './chat.js?v=10';
+import { mountStats } from './stats.js?v=10';
+import { glassAll, initTheme, initFont } from './core.js?v=10';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
   const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', chat: 'vChat', adminlar: 'vAdm' };
@@ -366,7 +368,7 @@ import { glassAll, initTheme, initFont } from './core.js?v=9';
 
   // --- yo'naltirish ---
   function route() {
-    $('outBtn').hidden = !user; $('whoLine').hidden = !user;
+    $('outBtn').hidden = !user; $('headOut').hidden = !user; $('whoLine').hidden = !user;
     if (!user) { show('vAuth'); $('nav').hidden = true; return; }
     $('whoName').textContent = user.email || ''; $('whoRole').textContent = role === 'super' ? 'Super admin' : role === 'admin' ? 'Admin' : '';
     if (role !== 'super' && role !== 'admin') {
@@ -388,6 +390,7 @@ import { glassAll, initTheme, initFont } from './core.js?v=9';
   if (api.mode === 'demo') $('demoBar').hidden = false;
   let chatUI = null, autoDone = false;
   $('deniedOut').onclick = () => api.signOut();
+  $('headOut').onclick = () => { if (confirm('Admin paneldan chiqasizmi?')) api.signOut(); };
   api.onAuth(async u => {
     user = u; role = u ? await api.role() : 'none';
     if (chatUI) { chatUI.destroy(); chatUI = null; }

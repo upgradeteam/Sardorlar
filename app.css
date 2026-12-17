@@ -239,3 +239,51 @@ button.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .admin-pill{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;background:#fff;color:var(--blue);font-weight:800;font-size:12.5px;text-decoration:none;white-space:nowrap}
 .admin-pill svg{width:16px;height:16px}
 @media(max-width:360px){.top h1{font-size:15px}.admin-pill{padding:0 9px}}
+
+/* ============ Bolalar tashkiloti uslubi (yorqin, do'stona) ============ */
+:root{
+--blue:#0778bd;--blue2:light-dark(#0778bd,#5cc0f2);--orange:#f28a3c;--orange2:light-dark(#b9560f,#ffb37a);
+--sun:#ffc93c;--leaf:#2fb468;--pink:#ff7aa8;
+--bg:light-dark(#f2f9ff,#0b1822);--sky:light-dark(#e2f3fd,#16303f);--line:light-dark(#d4e6f2,#24404f);
+--shadow:0 6px 18px light-dark(rgba(7,120,189,.10),rgba(0,0,0,.35))}
+body{background:
+  radial-gradient(circle at 8% 12%,light-dark(rgba(255,201,60,.18),rgba(255,201,60,.06)) 0 90px,transparent 91px),
+  radial-gradient(circle at 96% 30%,light-dark(rgba(242,138,60,.14),rgba(242,138,60,.05)) 0 120px,transparent 121px),
+  radial-gradient(circle at 15% 78%,light-dark(rgba(47,180,104,.12),rgba(47,180,104,.05)) 0 110px,transparent 111px),
+  radial-gradient(circle at 88% 90%,light-dark(rgba(255,122,168,.12),rgba(255,122,168,.05)) 0 80px,transparent 81px),
+  var(--bg);background-attachment:fixed}
+h1,h2,h3,.top h1,button,.btn,.chip,.tag,.tabs button,.admin-pill{font-family:Nunito,Onest,system-ui,sans-serif}
+h2{font-weight:900;letter-spacing:-.2px}
+h2::after{content:"";display:block;width:42px;height:5px;border-radius:5px;margin-top:6px;background:linear-gradient(90deg,var(--orange) 0 60%,var(--sun) 60%)}
+.top h1+small,.card h2[style]::after,.empty h2::after{display:none}
+.top{background:linear-gradient(120deg,#0670b1 0%,#0a86cf 55%,#14a0e6 100%);padding-bottom:14px}
+.top::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 78% 20%,rgba(255,255,255,.22) 0 5px,transparent 6px),
+  radial-gradient(circle at 64% 75%,rgba(255,201,60,.55) 0 4px,transparent 5px),
+  radial-gradient(circle at 90% 70%,rgba(255,255,255,.18) 0 9px,transparent 10px),
+  radial-gradient(circle at 40% -30%,rgba(255,255,255,.16) 0 60px,transparent 61px)}
+.top::after{height:8px;background:
+  radial-gradient(circle at 10px -2px,transparent 9px,var(--bg) 10px) 0 0/20px 8px repeat-x}
+.top h1{font-weight:900;letter-spacing:.1px}
+.logo{border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px rgba(242,138,60,.85)}
+.card{border-radius:22px;border-color:transparent;box-shadow:var(--shadow)}
+input,select,textarea{border-radius:14px;border-width:2px}
+button,.btn{border-radius:999px;box-shadow:0 3px 0 light-dark(rgba(4,80,128,.35),rgba(0,0,0,.45));transition:transform .12s,box-shadow .12s}
+button:active:not(:disabled),.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button.ghost,.btn.ghost,button.plain,.tabs button,.icon-btn,.chip,.status3 button,.combo li,body .nav button{box-shadow:none}
+button.danger{box-shadow:none}
+.chip{border-width:2px}
+.chip[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#2b1400}
+.tag{font-weight:800}
+.av{background:linear-gradient(135deg,var(--sun),var(--orange));color:#2b1400}
+.icon-btn.avatar{color:var(--orange2)}
+.tabs{border-top:0;box-shadow:0 -4px 18px light-dark(rgba(7,120,189,.12),rgba(0,0,0,.4));border-radius:22px 22px 0 0}
+.tabs button[aria-selected=true]{color:var(--blue2)}
+.tabs button[aria-selected=true] svg{background:light-dark(#ffe3cc,#4a2a12);color:var(--orange2);border-radius:999px;padding:3px 10px;width:44px;height:28px;box-sizing:border-box}
+body .nav button{border-radius:999px;border-width:2px;font-weight:800}
+body .nav button[aria-selected=true]{background:var(--orange);border-color:var(--orange);color:#2b1400}
+.admin-pill{color:#0670b1;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.empty::before{content:"";display:block;width:64px;height:64px;margin:0 auto 10px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='14' fill='%23ffc93c'/%3E%3Cg stroke='%23f28a3c' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.6 5.6M44.8 44.8l5.6 5.6M13.6 50.4l5.6-5.6M44.8 19.2l5.6-5.6'/%3E%3C/g%3E%3Ccircle cx='27' cy='30' r='2' fill='%232b1400'/%3E%3Ccircle cx='37' cy='30' r='2' fill='%232b1400'/%3E%3Cpath d='M26 36c3 3 9 3 12 0' stroke='%232b1400' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")}
+#loading.empty::before,.chat-list .empty::before{display:none}
+.combo ul{border-radius:18px}
+@media(prefers-reduced-motion:reduce){button,.btn{transition:none}}
