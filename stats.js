@@ -1,6 +1,6 @@
 // Reyting va ulush (statistika) bo'limi: sardor sahifasi va admin panelda bir xil.
-import { esc, fmtDate, toast, errText, tashkentDay } from './core.js?v=8';
-import { REGIONS, TYPES } from './regions.js?v=8';
+import { esc, fmtDate, toast, errText, tashkentDay } from './core.js?v=9';
+import { REGIONS, TYPES } from './regions.js?v=9';
 
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
 const short = r => r.replace(' viloyati', '').replace(' Respublikasi', '');
@@ -137,7 +137,7 @@ export function mountStats(root, api, { canRefresh = false, canAuto = false } = 
       try { st = await api.stats(); } catch (er) { st = null; }
       if (canAuto && (!st || st.day !== tashkentDay())) {
         $('stBody').innerHTML = '<p class="empty">Bugungi statistika hisoblanmoqda...</p>';
-        try { const n = await api.autoStats(); if (n) st = n; } catch (er) { if (canRefresh) toast(errText(er) + ' ' + (er?.message || ''), true); }
+        try { const n = await api.autoStats(); if (n) st = n; } catch (er) { if (canRefresh) toast(errText(er), true); }
       }
       try { hist = await api.history(8); } catch { hist = []; }
       draw();

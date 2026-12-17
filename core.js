@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=8';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=8';
+import { FIREBASE, EMULATOR } from './config.js?v=9';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=9';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,7 +46,8 @@ export function errText(e) {
     'bad-news': "Sarlavha (3-120 belgi) va matn (2000 belgigacha) yozing. Havola https:// bilan boshlansin."
   };
   for (const k in map) if (c.includes(k)) return map[k];
-  return "Xatolik: " + c;
+  const msg = e?.message && e.message !== c ? ' ' + String(e.message).slice(0, 400) : '';
+  return "Xatolik: " + c + msg;
 }
 
 // Qidiruvli tanlov (yozib qidiriladi, ro'yxatdan tanlanadi)
@@ -187,7 +188,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=8').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=9').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 
@@ -490,7 +491,7 @@ async function firebaseBackend() {
   const app = initializeApp(FIREBASE);
   const auth = A.getAuth(app), db = F.getFirestore(app);
   if (EMULATOR) { A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); F.connectFirestoreEmulator(db, '127.0.0.1', 8080); }
-  const { doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit, writeBatch, getCountFromServer, onSnapshot, getAggregateFromServer, count, sum, runTransaction } = F;
+  const { doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit, writeBatch, getCountFromServer, onSnapshot, getAggregateFromServer, count, sum, documentId, startAfter, runTransaction } = F;
   const uid = () => auth.currentUser?.uid;
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
   const rows = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -593,31 +594,21 @@ async function firebaseBackend() {
     async admins() { return rows(await getDocs(collection(db, 'admins'))).map(a => ({ ...a, uid: a.id })); },
     grant: (s, phone) => s.demo ? fail('demo-account') : setDoc(doc(db, 'admins', s.id), { name: s.name, phone: s.phone || phone || '', at: Date.now(), by: uid() }),
     async stats() { const d = await getDoc(doc(db, 'stats', 'current')); return d.exists() ? d.data() : null; },
-    // Statistikani yangilash (faqat super admin). Har bir sardorni o'qimaydi: Firestore'ning
-    // hisoblash so'rovlari (count/sum) ishlatiladi, har biri ~1 o'qish turadi.
+    // Statistikani yangilash (adminlar). Sardorlar ro'yxati 1000 tadan sahifalab bir marta o'qiladi
+    // va hammasi brauzerda sanaladi. Bu usul Firestore'da qo'shimcha indeks talab qilmaydi.
+    // Narxi: har bir sardor = 1 o'qish (1,563 sardor ~ 1,600 o'qish; bepul tarif kuniga 50,000).
     async refreshStats(onStep) {
-      const c = collection(db, 'sardors');
-      // Diqqat: count() ni sum() bilan bitta so'rovda so'ralsa, Firestore "done" maydoni yo'q
-      // hujjatlarni (hali javob bermagan yoki eski profillar) sanamaydi. Shuning uchun alohida.
-      const cnt = async (...w) => (await getCountFromServer(query(c, ...w))).data().count || 0;
-      const agg = async (...w) => {
-        const [n, d] = await Promise.all([cnt(...w), getAggregateFromServer(query(c, ...w), { done: sum('done'), ans: sum('answered') }).then(x => x.data())]);
-        return { n, done: d.done || 0, ans: d.ans || 0 };
-      };
-      const st = { at: Date.now(), day: tashkentDay(), total: 0, gender: {}, regions: {}, districts: {}, types: {}, mahallas: [], top: [] };
-      let step = 0; const tick = () => onStep?.(++step);
-      st.total = await cnt(); tick();
-      for (const g of ['m', 'f']) { st.gender[g] = await cnt(where('gender', '==', g)); tick(); }
-      await pool(TYPES, 9, async t => { st.types[t] = await agg(where('type', '==', t)); tick(); });
-      await pool(Object.keys(REGIONS), 14, async r => { st.regions[r] = await agg(where('region', '==', r)); tick(); });
-      const dl = []; for (const r in REGIONS) if (st.regions[r].n) for (const d of REGIONS[r]) dl.push([r, d]);
-      await pool(dl, 20, async ([r, d]) => { const a = await agg(where('district', '==', d), where('region', '==', r)); if (a.n) st.districts[r + '|' + d] = a; tick(); });
-      // Mahallalar: faqat bajarilgan topshirig'i bor tumanlar ichida hisoblanadi.
-      const ml = []; for (const k in st.districts) if (st.districts[k].done) { const [r, d] = k.split('|'); for (const m of await mahallas(r, d)) ml.push([r, d, m]); }
-      const mh = [];
-      await pool(ml, 25, async ([r, d, m]) => { const a = await agg(where('mahalla', '==', m), where('district', '==', d)); if (a.n) mh.push({ r, d, m, ...a }); tick(); });
-      st.mahallas = mh.sort((a, b) => b.done - a.done || b.n - a.n).slice(0, 30);
-      st.top = rows(await getDocs(query(c, orderBy('done', 'desc'), limit(20)))).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, mahalla: s.mahalla, type: s.type, gender: s.gender || '', done: s.done || 0, ans: s.answered || 0 }));
+      const c = collection(db, 'sardors'), all = [];
+      let last = null;
+      for (;;) {
+        const q = last ? query(c, orderBy(documentId()), startAfter(last), limit(1000)) : query(c, orderBy(documentId()), limit(1000));
+        const snap = await getDocs(q);
+        snap.docs.forEach(d => all.push({ id: d.id, ...d.data() }));
+        onStep?.(all.length);
+        if (snap.size < 1000) break;
+        last = snap.docs[snap.docs.length - 1];
+      }
+      const st = { ...buildStats(all), day: tashkentDay() };
       const b = writeBatch(db);
       b.set(doc(db, 'stats', 'current'), st); b.set(doc(db, 'statsDaily', st.day), st);
       await b.commit();
