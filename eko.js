@@ -1,6 +1,6 @@
 // "Menda muammo bor" va Eko aksiyalar (QR orqali "keldim" belgisi).
-import { esc, toast, errText, fmtDate, today, showPhone, PROB_CATS, PROB_STATUS, QR_LIFE } from './core.js?v=12';
-import { REGIONS } from './regions.js?v=12';
+import { esc, toast, errText, fmtDate, today, showPhone, PROB_CATS, PROB_STATUS, QR_LIFE } from './core.js?v=13';
+import { REGIONS } from './regions.js?v=13';
 
 const short = r => String(r || '').replace(' viloyati', '').replace(' Respublikasi', '');
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];

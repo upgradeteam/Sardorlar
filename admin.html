@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
@@ -180,12 +180,12 @@
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=12';
-import { mountChat } from './chat.js?v=12';
-import { mountStats } from './stats.js?v=12';
-import { mountDistricts } from './ach.js?v=12';
-import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=12';
-import { glassAll, initTheme, initFont } from './core.js?v=12';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=13';
+import { mountChat } from './chat.js?v=13';
+import { mountStats } from './stats.js?v=13';
+import { mountDistricts } from './ach.js?v=13';
+import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=13';
+import { glassAll, initTheme, initFont } from './core.js?v=13';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
   const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', tumanlar: 'vDist', tavsiyanoma: 'vCand', muammolar: 'vProb', eko: 'vEko', chat: 'vChat', adminlar: 'vAdm' };
@@ -197,7 +197,7 @@ import { glassAll, initTheme, initFont } from './core.js?v=12';
     $('askDlg').showModal();
   });
   const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
-  const bars = (rows, unit = '') => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.map(([k, v, extra]) => `<div class="bar"><span>${esc(k)}</span><div class="tr"><i style="width:${v * 100 / max}%"></i></div><em>${v}${unit}${extra || ''}</em></div>`).join(''); };
+  const bars = (rows, unit = '') => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.map(([k, v, extra]) => `<div class="abar"><span>${esc(k)}</span><div class="tr"><i style="width:${v * 100 / max}%"></i></div><em>${v}${unit}${extra || ''}</em></div>`).join(''); };
   const split = c => c.total ? `<div class="split" title="Bajarildi ${c.done}, bajarilmadi ${c.not_done}, resurs ${c.no_resources}"><i class="ok" style="width:${pct(c.done, c.total)}%"></i><i class="need" style="width:${pct(c.no_resources, c.total)}%"></i><i class="no" style="width:${pct(c.not_done, c.total)}%"></i></div>` : '<div class="split"></div>';
   const legend = c => `<span class="tag ok">Bajarildi ${c.done}</span> <span class="tag need">Resurs ${c.no_resources}</span> <span class="tag no">Bajarilmadi ${c.not_done}</span> <span class="muted">· jami ${c.total} javob</span>`;
   const target = t => `${t.region === 'all' ? 'Butun respublika' : esc(t.region)} · ${t.type === 'all' ? "barcha yo'nalishlar" : esc(t.type)}`;

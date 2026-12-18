@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=12';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=12';
+import { FIREBASE, EMULATOR } from './config.js?v=13';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=13';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,6 +12,8 @@ export const normPhone = v => {
 };
 // Qidiruv matni telefon raqamiga o'xshasa (kamida 9 raqam), to'liq raqamga aylantiriladi.
 export const phoneQuery = q => { const d = String(q || '').replace(/[\s+()-]/g, ''); return /^\d{9,12}$/.test(d) ? normPhone(d) : ''; };
+// Test (demo) sardorning raqami qanday saqlangan bo'lmasin, hech qachon to'liq ko'rinmaydi.
+export const maskDemo = s => s && s.demo === true && typeof s.phone === 'string' && /^\d{12}$/.test(s.phone) ? { ...s, phone: s.phone.slice(0, 5) + '*****' + s.phone.slice(-2) } : s;
 export const showPhone = p => !p ? '' : p.includes('*') ? `+${p.slice(0, 5)} *** ** ${p.slice(-2)}` : `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}`;
 // Qo'ng'iroq qilsa bo'ladigan to'liq raqammi (yulduzchali raqam emas).
 export const callable = p => /^998\d{9}$/.test(p || '');
@@ -196,7 +198,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=12').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=13').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 
@@ -643,7 +645,7 @@ async function firebaseBackend() {
   const { doc, getDoc, getDocs, setDoc, deleteDoc, addDoc, collection, query, where, orderBy, limit, writeBatch, getCountFromServer, onSnapshot, getAggregateFromServer, count, sum, documentId, startAfter, runTransaction } = F;
   const uid = () => auth.currentUser?.uid;
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
-  const rows = snap => snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const rows = snap => snap.docs.map(d => maskDemo({ id: d.id, ...d.data() }));
   const api = {
     mode: 'live',
     onAuth(cb) { A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, email: u.email } : null)); },
@@ -724,7 +726,7 @@ async function firebaseBackend() {
       const champ = st?.top?.[0]?.id;
       const ids = new Set([...hi.map(s => s.id), ...Object.keys(best), ...Object.keys(eco), ...Object.keys(sp).filter(u => sp[u] >= 5), ...(champ ? [champ] : [])]);
       const byId = Object.fromEntries(hi.map(s => [s.id, s]));
-      await Promise.all([...ids].filter(id => !byId[id]).map(async id => { const d = await getDoc(doc(db, 'sardors', id)).catch(() => null); if (d?.exists()) byId[id] = { id, ...d.data() }; }));
+      await Promise.all([...ids].filter(id => !byId[id]).map(async id => { const d = await getDoc(doc(db, 'sardors', id)).catch(() => null); if (d?.exists()) byId[id] = maskDemo({ id, ...d.data() }); }));
       return Object.values(byId).filter(s => !s.demo).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, phone: s.phone,
         trophies: hardTrophies({ done: s.done || 0, best: best[s.id] || 0, sprints: sp[s.id] || 0, champ: champ === s.id, eco: eco[s.id] || 0 }) }))
         .filter(c => c.trophies.length).sort((a, b) => b.trophies.length - a.trophies.length);

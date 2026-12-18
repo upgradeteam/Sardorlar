@@ -1,6 +1,6 @@
 // Reyting va ulush (statistika) bo'limi: sardor sahifasi va admin panelda bir xil.
-import { esc, fmtDate, toast, errText, tashkentDay } from './core.js?v=12';
-import { REGIONS, TYPES } from './regions.js?v=12';
+import { esc, fmtDate, toast, errText, tashkentDay } from './core.js?v=13';
+import { REGIONS, TYPES } from './regions.js?v=13';
 
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
 const short = r => r.replace(' viloyati', '').replace(' Respublikasi', '');

@@ -3,8 +3,8 @@
 //     { title: "1-dars. Kitob tanlash", text: "Dars matni...", video: "https://youtu.be/..." },
 //   ],
 // video va link ixtiyoriy (faqat https:// manzillar). Bo'sh ro'yxat "Kurslar tez orada yuklanadi" deb ko'rinadi.
-import { esc } from './core.js?v=12';
-import { TYPES } from './regions.js?v=12';
+import { esc } from './core.js?v=13';
+import { TYPES } from './regions.js?v=13';
 
 export const FIELD_ICON = { 'Bosh sardor': '👑', 'Ibrat farzandlari': '🌟', 'Iqtidor': '🎨', 'Mutolaa': '📚', 'Jasorat': '🦁', 'Matbuot va Media': '🎤', 'Yashil makon': '🌳', 'Qizlar akademiyasi': '🌸', 'Ustoz AI': '🤖' };
 export const LESSONS = Object.fromEntries(TYPES.map(t => [t, []]));
