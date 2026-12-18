@@ -291,7 +291,8 @@ body .nav button[aria-selected=true]{background:var(--orange);border-color:var(-
 /* ===== Yutuqlar, Tumanlar, Darslar ===== */
 .tabs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:420px){.tabs button{font-size:10.5px;letter-spacing:-.2px}.tabs svg{width:22px;height:22px}}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 14px}
+.quick .qk{grid-column:span 2}.quick .qk.t4,.quick .qk.t5{grid-column:span 3}
 .qk{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:20px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);font-weight:800;font-size:13.5px;text-align:center}
 .qk span{font-size:26px;line-height:1}
 .qk.t1,.more-tile.t1{background:light-dark(#fff6dc,#2c2610);border-color:light-dark(#ffe29a,#5a4a18)}
@@ -363,3 +364,38 @@ dialog.sheet form{padding:20px;text-align:center}
 .ls-ttl{width:100%;background:none;color:var(--ink);box-shadow:none;justify-content:flex-start;gap:10px;text-align:left;border-radius:0}
 .ls-ttl span{width:28px;height:28px;border-radius:50%;background:var(--sun);color:#2b1400;display:grid;place-items:center;font-weight:900;flex:none}
 .ls-body{padding:0 16px 14px}
+
+/* ===== Menda muammo bor, Eko aksiyalar ===== */
+.qk.t4,.more-tile.t4{background:light-dark(#e6f7e2,#16301a);border-color:light-dark(#b9e5ae,#2c5a2a)}
+.qk.t5,.more-tile.t5{background:light-dark(#ffece3,#33201a);border-color:light-dark(#ffc8ad,#6a3a28)}
+.prob-hero,.eco-hero{display:flex;gap:14px;align-items:flex-start}
+.prob-hero>span,.eco-hero>span{font-size:40px;line-height:1}
+.prob-hero h2,.eco-hero h2{margin:0 0 4px}
+.prob-hero{background:light-dark(#fff3ec,#2a1c16)}
+.eco-hero{background:light-dark(#eef9ea,#152817)}
+.prob-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.prob p{white-space:pre-wrap;overflow-wrap:anywhere}
+.prob-note{background:var(--sky);border-radius:14px;padding:8px 12px;margin-top:8px;overflow-wrap:anywhere}
+.prob-edit{margin-top:8px}
+.eco-me{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}
+.eco-me .stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px}
+.eco-card{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.eco-card .c{flex:1;min-width:0}
+.eco-date{flex:none;width:54px;border-radius:16px;background:light-dark(#e6f7e2,#16301a);color:light-dark(#1d6b2a,#8fdc8a);text-align:center;padding:6px 0;line-height:1.1}
+.eco-date b{display:block;font-size:22px;font-weight:900}
+.eco-date span{font-size:12px;font-weight:700;text-transform:uppercase}
+.spots{height:10px;border-radius:10px;background:var(--sky);overflow:hidden;margin:8px 0 4px}
+.spots.big{height:14px}
+.spots i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#4cc46a,#2f9e55);min-width:2px}
+.eco-when{font-weight:800;font-size:17px}
+.eco-ok{color:var(--ok);font-weight:800}
+.back{display:inline-block;margin:0 0 10px;font-weight:700;text-decoration:none}
+.ppl{margin:0;padding-left:1.4em;display:grid;gap:4px}
+.qr-box{margin-top:12px;text-align:center;border:2px dashed light-dark(#9fd9a9,#2c5a2a);border-radius:22px;padding:14px}
+.qr-img{background:#fff;border-radius:16px;padding:10px;width:min(78vw,300px);margin:0 auto}
+.qr-img svg{display:block;width:100%;height:auto}
+.qr-img p{color:#333}
+.qr-code{font:900 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:3px;margin:10px 0}
+.eco-done{text-align:center}
+.eco-done>span{font-size:54px;display:block}
+.eco-adm{display:grid;gap:8px}

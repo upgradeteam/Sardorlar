@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
@@ -27,7 +27,7 @@
   <button type="button" class="icon-btn" id="setBtn" aria-label="Sozlamalar" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </div></header>
 <nav class="nav" id="nav" hidden role="tablist">
-  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="yangiliklar">Yangiliklar</button><button data-v="reyting">Reyting</button><button data-v="tumanlar">Tumanlar</button><button data-v="tavsiyanoma">Tavsiyanoma</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
+  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="yangiliklar">Yangiliklar</button><button data-v="reyting">Reyting</button><button data-v="tumanlar">Tumanlar</button><button data-v="tavsiyanoma">Tavsiyanoma</button><button data-v="muammolar">Muammolar</button><button data-v="eko">Eko aksiyalar</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
 </nav>
 <main class="wrap" style="padding-bottom:40px">
   <p id="loading" class="empty">Yuklanmoqda...</p>
@@ -98,6 +98,8 @@
 
   <!-- Sardorlar -->
   <section id="vChat" hidden><div id="chatRoot"></div></section>
+  <section id="vProb" hidden><div id="probRoot"></div></section>
+  <section id="vEko" hidden><div id="ekoRoot"></div></section>
   <section id="vStats" hidden><div id="statsRoot"></div></section>
   <section id="vDist" hidden><div class="card" id="distRoot"></div></section>
   <section id="vCand" hidden><div class="card">
@@ -150,7 +152,7 @@
     <div class="card" style="max-width:720px"><h2>Adminlar</h2><div id="admList"></div></div>
     <div class="card" style="max-width:720px">
       <h2>Sinov ma'lumotlari</h2>
-      <p class="muted">Sinov hisoblari katalog, filtr va statistikani to'liq ko'rish uchun. Ular saytda oddiy sardordek ko'rinadi, lekin ular nomidan hech kim kira olmaydi va javob bera olmaydi. Haqiqiy sardorlarni ulashdan oldin hammasini o'chiring.</p>
+      <p class="muted">Sinov hisoblari katalog, filtr va statistikani to'liq ko'rish uchun. Ular saytda oddiy sardordek ko'rinadi, lekin ular nomidan hech kim kira olmaydi va javob bera olmaydi. Raqamlari yulduzchali (masalan, +99890 *** ** 56), ya'ni hech kimning haqiqiy raqami emas. Yuklash tugmasi avval eski demo hisoblarni o'chiradi, keyin 915 ta yangisini qo'shadi. Haqiqiy sardorlarni ulashdan oldin hammasini o'chiring.</p>
       <p id="demoInfo"><b>Demo hisoblar: …</b></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="ghost" id="demoLoad" type="button">Demo ma'lumotlarni yuklash</button>
@@ -178,14 +180,15 @@
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=11';
-import { mountChat } from './chat.js?v=11';
-import { mountStats } from './stats.js?v=11';
-import { mountDistricts } from './ach.js?v=11';
-import { glassAll, initTheme, initFont } from './core.js?v=11';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=12';
+import { mountChat } from './chat.js?v=12';
+import { mountStats } from './stats.js?v=12';
+import { mountDistricts } from './ach.js?v=12';
+import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=12';
+import { glassAll, initTheme, initFont } from './core.js?v=12';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
-  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', tumanlar: 'vDist', tavsiyanoma: 'vCand', chat: 'vChat', adminlar: 'vAdm' };
+  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', tumanlar: 'vDist', tavsiyanoma: 'vCand', muammolar: 'vProb', eko: 'vEko', chat: 'vChat', adminlar: 'vAdm' };
   const all = ['vAuth', 'vDenied', ...Object.values(views)];
   const show = v => { $('loading').hidden = true; all.forEach(x => $(x).hidden = x !== v); };
   const ask = (t, b, yes = 'Ha') => new Promise(res => {
@@ -341,7 +344,7 @@ import { glassAll, initTheme, initFont } from './core.js?v=11';
   $('lRows').addEventListener('click', async e => { const b = e.target.closest('[data-house]'); if (!b) return; try { const p = await api.priv(b.dataset.house); const row = listCache.find(x => x.id === b.dataset.house); b.outerHTML = esc(p.house || "uy yozilmagan") + (row && (row.hidePhone || row.hideTg) ? `<br><small>${row.hidePhone && p.phone ? esc(showPhone(p.phone)) : ''} ${row.hideTg && p.telegram ? '@' + esc(p.telegram) : ''}</small>` : ''); } catch (er) { toast(errText(er), true); } });
   $('lCopy').onclick = async () => {
     const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['Ism,Telefon,Telegram,Viloyat,Tuman,Mahalla,Yo\'nalish', ...listCache.map(s => [s.name, '+' + s.phone, s.telegram, s.region, s.district, s.mahalla, s.type].map(q).join(','))].join('\n');
+    const csv = ['Ism,Telefon,Telegram,Viloyat,Tuman,Mahalla,Yo\'nalish', ...listCache.map(s => [s.name, s.phone?.includes('*') ? showPhone(s.phone) : '+' + s.phone, s.telegram, s.region, s.district, s.mahalla, s.type].map(q).join(','))].join('\n');
     try { await navigator.clipboard.writeText(csv); toast(`${listCache.length} ta sardor nusxalandi. Excel yoki Google Sheets ga qo'ying.`); } catch { toast("Nusxalab bo'lmadi.", true); }
   };
 
@@ -357,9 +360,9 @@ import { glassAll, initTheme, initFont } from './core.js?v=11';
     catch (er) { $('demoInfo').textContent = errText(er); }
   }
   $('demoLoad').onclick = async () => {
-    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "1563 ta sinov sardori qo'shiladi: taxminan 100 tasi boshqa hududlarda, qolgani Farg'onada. Ular hamma joyda oddiy sardordek ko'rinadi, faqat siz bu yerda sonini ko'rasiz. Keyin statistika o'zi qayta hisoblanadi.", 'Yuklash')) return;
+    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "Avval bor demo hisoblar o'chiriladi, keyin 915 ta sinov sardori qo'shiladi: taxminan 100 tasi boshqa hududlarda, qolgani Farg'onada. Raqamlari yulduzchali. Ular hamma joyda oddiy sardordek ko'rinadi, faqat siz bu yerda sonini ko'rasiz. Keyin statistika o'zi qayta hisoblanadi.", 'Yuklash')) return;
     const b = $('demoLoad'); b.disabled = true;
-    try { await api.loadDemo((d, t) => b.textContent = d >= t ? 'Statistika hisoblanmoqda...' : `Yuklanmoqda: ${d} / ${t}`); stats = null; toast("Demo ma'lumotlar yuklandi."); }
+    try { await api.loadDemo((d, t) => b.textContent = d < 0 ? `Eskilari o'chirilmoqda: ${-d}` : d >= t ? 'Statistika hisoblanmoqda...' : `Yuklanmoqda: ${d} / ${t}`); stats = null; toast("Demo ma'lumotlar yuklandi."); }
     catch (er) { toast(errText(er), true); }
     b.disabled = false; b.textContent = "Demo ma'lumotlarni yuklash"; loadDemoInfo();
   };
@@ -398,13 +401,13 @@ import { glassAll, initTheme, initFont } from './core.js?v=11';
     let h = location.hash.slice(1); if (!views[h] || (h === 'adminlar' && role !== 'super')) h = 'boshqaruv';
     [...$('nav').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     show(views[h]);
-    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super', canAuto: true }); stats.role = role; } stats.load(); }, tumanlar: () => { if (dist) dist.load(); else dist = mountDistricts($('distRoot'), api); }, tavsiyanoma: loadCand, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
+    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super', canAuto: true }); stats.role = role; } stats.load(); }, tumanlar: () => { if (dist) dist.load(); else dist = mountDistricts($('distRoot'), api); }, tavsiyanoma: loadCand, muammolar: () => { if (probA) probA.load(); else probA = mountProblemsAdmin($('probRoot'), api); }, eko: () => { if (ekoA) ekoA.load(); else ekoA = mountEcoAdmin($('ekoRoot'), api); }, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
   }
   $('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
   addEventListener('hashchange', route);
   try { api = await connect(); } catch (e) { $('loading').textContent = "Serverga ulanib bo'lmadi."; throw e; }
   if (api.mode === 'demo') $('demoBar').hidden = false;
-  let chatUI = null, autoDone = false;
+  let chatUI = null, autoDone = false, probA = null, ekoA = null;
   $('deniedOut').onclick = () => api.signOut();
   $('headOut').onclick = () => { if (confirm('Admin paneldan chiqasizmi?')) api.signOut(); };
   api.onAuth(async u => {

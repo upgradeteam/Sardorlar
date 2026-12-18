@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Mahalla sardorlari uchun veb-ilova: ro'yxatdan o'tish, admin yuborgan topshiriqlarga javob berish va boshqa sardorlarni viloyat, yo'nalish yoki ism bo'yicha topish. Ko'k sarlavhali, telefonga moslangan, pastda uchta bo'limli menyu. Sardor network web app, volunteer task tracker and leader directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -87,6 +87,8 @@
       <a href="#yutuqlar" class="qk t1"><span>🏆</span><b id="qkAch">Yutuqlarim</b></a>
       <a href="#tumanlar" class="qk t2"><span>🗺️</span><b>Tumanlar</b></a>
       <a href="#darslar" class="qk t3"><span>📚</span><b>Darslar</b></a>
+      <a href="#eko" class="qk t4"><span>🌿</span><b>Eko aksiyalar</b></a>
+      <a href="#muammo" class="qk t5"><span>🙋</span><b>Menda muammo bor</b></a>
     </div>
     <a class="card btn ghost full" href="#sardorlar" style="justify-content:space-between;color:var(--blue2)">Boshqa sardorlarni topish: viloyat, yo'nalish yoki ism bo'yicha <span aria-hidden="true">→</span></a>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px">
@@ -130,6 +132,8 @@
   <section id="vAch" hidden><div id="achRoot"></div></section>
   <section id="vDist" hidden><div id="distRoot"></div></section>
   <section id="vLes" hidden><div id="lesRoot"></div></section>
+  <section id="vProb" hidden><div id="probRoot"></div></section>
+  <section id="vEko" hidden><div id="ekoRoot"></div></section>
 </main>
 
 <nav class="tabs" id="tabs" hidden>
@@ -147,6 +151,8 @@
     <a href="#yutuqlar" class="more-tile t1"><span>🏆</span><b>Yutuqlarim</b><small>Kuboklar va kirish ketma-ketligi</small></a>
     <a href="#tumanlar" class="more-tile t2"><span>🗺️</span><b>Tumanlar</b><small>Tumanlar bellashuvi</small></a>
     <a href="#darslar" class="more-tile t3"><span>📚</span><b>Darslar</b><small>Yo'nalishingiz bo'yicha kurslar</small></a>
+    <a href="#eko" class="more-tile t4"><span>🌿</span><b>Eko aksiyalar</b><small>Plogging, QR bilan qatnashuv</small></a>
+    <a href="#muammo" class="more-tile t5"><span>🙋</span><b>Menda muammo bor</b><small>Mahalla muammosini yuborish</small></a>
   </div>
   <div class="act"><button type="button" id="moreClose">Yopish</button></div>
 </div></dialog>
@@ -172,6 +178,7 @@
   <div class="set-list">
     <a class="btn ghost" id="adminLink" href="admin.html" hidden>Admin panel</a>
     <a class="btn ghost" id="achLink" href="#yutuqlar" hidden>🏆 Yutuqlarim</a>
+    <a class="btn ghost" id="probLink" href="#muammo" hidden>🙋 Menda muammo bor</a>
     <button type="button" class="ghost" id="editProfBtn" hidden>Profilni tahrirlash</button>
     <button type="button" class="ghost" id="chPhoneBtn" hidden>Telefon raqamini almashtirish</button>
     <button type="button" class="ghost danger" id="outBtn" hidden>Chiqish</button>
@@ -206,15 +213,16 @@
 </form></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=11';
-import { mountChat } from './chat.js?v=11';
-import { mountStats } from './stats.js?v=11';
-import { mountAch, mountDistricts, achContext } from './ach.js?v=11';
-import { mountLessons } from './lessons.js?v=11';
-import { glassAll, initTheme, initFont, initials } from './core.js?v=11';
+import { connect, $, esc, normPhone, showPhone, callable, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=12';
+import { mountChat } from './chat.js?v=12';
+import { mountStats } from './stats.js?v=12';
+import { mountAch, mountDistricts, achContext } from './ach.js?v=12';
+import { mountLessons } from './lessons.js?v=12';
+import { mountProblems, mountEco, rememberCheckin, pendingCheckin } from './eko.js?v=12';
+import { glassAll, initTheme, initFont, initials } from './core.js?v=12';
 {
   let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
-  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats', 'vAch', 'vDist', 'vLes'];
+  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats', 'vAch', 'vDist', 'vLes', 'vProb', 'vEko'];
   const show = v => { $('loading').hidden = true; views.forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); };
   const regC = cascade($('fRegion'), $('fDistrict'), $('fMahalla'));
   const dirC = cascade($('dRegion'), $('dDistrict'), $('dMahalla'), { all: true, allText: 'Hammasi' });
@@ -384,7 +392,7 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=11';
         return `<article class="card person"><div class="av" aria-hidden="true">${esc(s.name.trim()[0] || '?')}</div><div class="c">
           <b>${esc(s.name)}</b><span class="tag">${esc(s.type)}</span>
           <div class="muted" style="margin-top:4px">${esc(s.region)}, ${esc(s.district)}, ${esc(s.mahalla)}</div>
-          <div class="contact">${s.phone ? `<a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>` : '<span class="muted">Raqam yashirilgan</span>'}${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}${s.id !== user?.uid ? `<button type="button" class="sm ghost" data-chat="${esc(s.id)}" data-n="${esc(s.name)}">Yozish</button>` : ''}</div></div></article>`;
+          <div class="contact">${s.phone ? (callable(s.phone) ? `<a href="tel:+${esc(s.phone)}">${esc(showPhone(s.phone))}</a>` : `<span>${esc(showPhone(s.phone))}</span>`) : '<span class="muted">Raqam yashirilgan</span>'}${tg ? `<a href="${esc(tg)}" target="_blank" rel="noopener">@${esc(s.telegram)}</a>` : ''}${s.id !== user?.uid ? `<button type="button" class="sm ghost" data-chat="${esc(s.id)}" data-n="${esc(s.name)}">Yozish</button>` : ''}</div></div></article>`;
       }).join('') : '<div class="card empty">Hech kim topilmadi. Boshqa viloyat yoki yo\'nalishni tanlab ko\'ring.</div>';
     } catch (er) { $('dirList').innerHTML = `<div class="card empty">${esc(errText(er))}</div>`; }
   }
@@ -409,17 +417,20 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=11';
     const signed = !!user;
     $('outBtn').hidden = !signed; $('whoName').hidden = !signed;
     $('profBtn').hidden = !(signed && profile); $('editProfBtn').hidden = !(signed && profile);
-    $('chPhoneBtn').hidden = !(signed && profile); $('privSec').hidden = !(signed && profile); $('achLink').hidden = !(signed && profile);
+    $('chPhoneBtn').hidden = !(signed && profile); $('privSec').hidden = !(signed && profile); $('achLink').hidden = !(signed && profile); $('probLink').hidden = !(signed && profile);
     if (profile) { $('hidePhoneCb').checked = !!profile.hidePhone; $('hideTgCb').checked = !!profile.hideTg; }
-    if (!user) { show('vAuth'); $('tabs').hidden = true; return; }
+    if (!user) { rememberCheckin(location.hash.slice(1)); show('vAuth'); $('tabs').hidden = true; return; }
     $('whoName').textContent = profile?.name || user.email || '';
     if (profile) { $('profBtn').textContent = initials(profile.name); $('profBtn').title = profile.name; }
-    if (!profile) { fillReg(null); show('vReg'); $('tabs').hidden = true; return; }
+    if (!profile) { rememberCheckin(location.hash.slice(1)); fillReg(null); show('vReg'); $('tabs').hidden = true; return; }
+    const pend = pendingCheckin();
+    if (pend && location.hash.slice(1) !== pend) { location.hash = pend; return; }
     $('tabs').hidden = false;
     const h = location.hash.slice(1) || 'topshiriqlar';
-    const tabOf = ['yutuqlar', 'tumanlar', 'darslar'].includes(h) ? 'yana' : h;
+    const tabOf = ['yutuqlar', 'tumanlar', 'darslar', 'muammo'].includes(h) || h.startsWith('eko') ? 'yana' : h;
     [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === tabOf));
     if ($('moreDlg').open) $('moreDlg').close();
+    if (eko && !h.startsWith('eko')) eko.stop();
     if (h === 'sardorlar') { show('vDir'); runDir(); }
     else if (h === 'chat') show('vChat');
     else if (h === 'reyting') { show('vStats'); (stats ||= mountStats($('statsRoot'), api)).load(); }
@@ -428,19 +439,23 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=11';
     else if (h === 'yutuqlar') { show('vAch'); if (ach) ach.render(); else ach = mountAch($('achRoot'), achCtx); }
     else if (h === 'tumanlar') { show('vDist'); if (dist) dist.load(); else dist = mountDistricts($('distRoot'), api, { me: profile }); }
     else if (h === 'darslar') { show('vLes'); les ||= mountLessons($('lesRoot'), { mine: profile.type }); }
+    else if (h === 'muammo') { show('vProb'); if (prob) prob.load(); else prob = mountProblems($('probRoot'), api, { profile }); }
+    else if (h === 'eko' || h.startsWith('eko/')) { show('vEko'); (eko ||= mountEco($('ekoRoot'), api, { profile, uid: user.uid, isAdmin: role === 'super' || role === 'admin' })).go(h.slice(4)); }
     else { $('hello').textContent = `Salom, ${profile.name.split(' ')[0]}!`; show('vTasks'); renderTasks(); }
   }
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'yana') { const d = $('moreDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } else location.hash = b.dataset.v; });
   $('moreClose').onclick = () => $('moreDlg').close();
   $('moreDlg').addEventListener('click', e => { if (e.target.closest('a')) $('moreDlg').close(); });
   $('achLink').addEventListener('click', () => $('setDlg').close?.());
+  $('probLink').addEventListener('click', () => $('setDlg').close?.());
   // Yutuqlar uchun ma'lumot: profil, kirish kunlari, topshiriqlar va javoblar, reyting.
-  let ach = null, dist = null, les = null;
+  let ach = null, dist = null, les = null, prob = null, eko = null, role = 'user';
   async function achCtx() {
     const list = myTasks();
     const [activity, st] = await Promise.all([api.activity().catch(() => null), api.stats().catch(() => null), loadMine(list)]);
     profile = await api.profile().catch(() => profile) || profile;
-    return achContext({ profile, activity, tasks: list, mine, stats: st });
+    const eco = await api.myEco().catch(() => null);
+    return achContext({ profile, activity, tasks: list, mine, stats: st, eco });
   }
   addEventListener('hashchange', route);
 
@@ -456,10 +471,10 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=11';
   if (api.mode === 'demo') { $('demoBar').hidden = false; $('resetDemo').onclick = e => { e.preventDefault(); api.resetDemo().then(() => toast('Demo tozalandi.')); }; }
   api.onAuth(async u => {
     user = u; profile = null; mine = {}; tasks = []; knownIds = null; if (unwatch) { unwatch(); unwatch = null; }
-    ach = null; dist = null; les = null;
+    ach = null; dist = null; les = null; prob = null; if (eko) eko.stop(); eko = null; role = 'user';
     $('adminLink').hidden = true; $('adminBtn').hidden = true;
     // "Admin panel" faqat admin yoki super admin akkauntida chiqadi.
-    if (u) api.role().then(r => { if (user === u) { const a = r === 'super' || r === 'admin'; $('adminLink').hidden = !a; $('adminBtn').hidden = !a; } }).catch(() => { });
+    if (u) api.role().then(r => { if (user === u) { role = r; const a = r === 'super' || r === 'admin'; $('adminLink').hidden = !a; $('adminBtn').hidden = !a; } }).catch(() => { });
     if (chatUI) { chatUI.destroy(); chatUI = null; chatBadge(0); }
     if (u) {
       try { profile = await api.profile(); } catch (er) { toast(errText(er), true); }

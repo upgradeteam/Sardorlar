@@ -43,8 +43,9 @@ The full steps from the start are below for reference.
 - Phone numbers are typed by sardors and not checked by SMS, so give admin only to people you know.
 
 ## Test (demo) accounts
-- In **Adminlar**, the super admin sees **Demo hisoblar: N** with two buttons: **Demo ma'lumotlarni yuklash** adds 1,563 test sardors, and **Hamma demo hisoblarni o'chirish** removes them all. Real sardors are never touched.
-- When a real sardor registers with a number that a test account holds, that test account is removed automatically.
+- In **Adminlar**, the super admin sees **Demo hisoblar: N** with two buttons: **Demo ma'lumotlarni yuklash** adds 915 test sardors (about 100 across the other regions, every region gets some, the rest in Fergana), and **Hamma demo hisoblarni o'chirish** removes them all. Real sardors are never touched.
+- Test sardors' numbers are stored masked, like `+998 90 *** ** 56`. No full number is saved, so nobody's real number is shown and the site never makes them a call link. Their ids are `demo_0001` to `demo_0915`.
+- Loading first deletes any older test sardors (including the earlier 1,563 with full numbers), then adds the 915, then recounts the statistics.
 - Test accounts can't sign in, answer tasks or be made admin. The rules enforce this.
 
 ## Chat
@@ -73,8 +74,26 @@ The full steps from the start are below for reference.
 - The super admin can still press **Statistikani yangilash** to recount now. With about 1,500 sardors one recount costs about 9,000 reads, well inside the free 50,000 a day.
 - If the first recount on the live site shows an error that mentions an index, it includes a link: open it, click **Create index**, wait a few minutes and reload. This could not be tested from here.
 
-## Loading the test sardors on the live site
-- Paste the new rules, open `admin.html`, sign in with Google as the super admin, go to **Adminlar** and press **Demo ma'lumotlarni yuklash**. About 100 go to other regions and the rest to Fergana. Then press **Statistikani yangilash** on the Reyting page.
+## Replacing the test sardors on the live site (1,563 → 915)
+1. Wait until the new site files are on GitHub Pages (open the site and pull down to refresh).
+2. Open `admin.html`, sign in with Google as the super admin.
+3. Go to **Adminlar** and press **Demo ma'lumotlarni yuklash**, then confirm.
+4. It shows "Eskilari o'chirilmoqda" while it removes the old 1,563, then loads the 915. Keep the page open until **Demo hisoblar: 915** shows. Statistics recount by themselves.
+
+## Menda muammo bor (problem reports)
+- A sardor opens it from the tasks page tile, the **Yana** menu or Settings, picks the type, writes the street and the problem, and can add a Telegram post link as proof (no photos on the free plan).
+- The sardor sees their own reports with the status and the admin's answer.
+- Admins open **Muammolar** in the admin panel: filter by status, region and type, set the status (yangi / ko'rib chiqilmoqda / hal qilindi), write an answer the sardor sees, download a CSV, or open a printable "kundalik" log with dates.
+- Only the sardor and admins can read a report. The rules enforce this.
+
+## Eko aksiyalar (eco events with QR check-in)
+- Any sardor can announce an event: name, place, optional phone location (shown as an OpenStreetMap link), date, time and how many volunteers are needed. Others press **Yozilaman** and see how many spots are left.
+- On the day, the organizer opens the event and presses **QR kodni ko'rsatish**. Volunteers scan it with the phone camera, which opens the site and confirms they came. There is also an 8-letter code to type by hand.
+- The code changes every minute and each one works for 2 minutes, so a photo sent to someone at home soon stops working. Each person can check in once per event, only if they signed up. The rules enforce all of this.
+- Limits: an organizer could still read the code out to someone who isn't there, and the phone's clock must be roughly right. Treat the count as reliable, not as proof.
+- Each confirmed check-in adds to the **Eko** ranking on the Reyting page and to 5 eco trophies (first event, 5 events, 20 events, organized one, organized five). 20 events puts a sardor on the recommendation letter candidate list.
+- Admins see all events under **Eko aksiyalar** in the admin panel, with who signed up and who came, and can delete an event.
+- The QR picture is drawn by a small free library loaded from cdnjs (with jsdelivr as backup).
 
 ## Achievements (Yutuqlarim)
 - 24 trophies in four levels: bronze, silver, gold and legend. Earned ones shine in colour, the rest are grey. Tapping one shows how to earn it and how much is left (for example "Yana 4 kun ketma-ket kiring").

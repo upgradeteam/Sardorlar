@@ -1,6 +1,6 @@
 // Reyting va ulush (statistika) bo'limi: sardor sahifasi va admin panelda bir xil.
-import { esc, fmtDate, toast, errText, tashkentDay } from './core.js?v=11';
-import { REGIONS, TYPES } from './regions.js?v=11';
+import { esc, fmtDate, toast, errText, tashkentDay } from './core.js?v=12';
+import { REGIONS, TYPES } from './regions.js?v=12';
 
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
 const short = r => r.replace(' viloyati', '').replace(' Respublikasi', '');
@@ -52,9 +52,13 @@ export function mountStats(root, api, { canRefresh = false, canAuto = false } = 
   };
 
   function rating() {
-    const cats = [['sardor', 'Sardor'], ['mahalla', 'Mahalla'], ['district', 'Tuman/shahar'], ['region', 'Hudud'], ['type', "Yo'nalish"]];
+    const cats = [['sardor', 'Sardor'], ['mahalla', 'Mahalla'], ['district', 'Tuman/shahar'], ['region', 'Hudud'], ['type', "Yo'nalish"], ['eko', 'Eko']];
     let list = [], html = '';
-    if (cat === 'sardor') {
+    if (cat === 'eko') {
+      list = (st.ecoTop || []).filter(x => x.eco > 0);
+      const max = Math.max(1, ...list.map(x => x.eco));
+      html = list.slice(0, more ? 20 : 10).map((x, i) => bar(`<span class="rank">${i + 1}</span>${esc(x.name)}`, x.eco, max, `${esc(x.district)}, ${esc(x.mahalla)}`)).join('');
+    } else if (cat === 'sardor') {
       const max = Math.max(1, ...st.top.map(x => x.done));
       html = st.top.length ? st.top.slice(0, more ? 20 : 10).map((x, i) => bar(`<span class="rank">${i + 1}</span>${esc(x.name)}`, x.done, max,
         `${pct(x.done, x.ans)}% bajarilgan · ${esc(x.type)} · ${esc(x.district)}, ${esc(x.mahalla)}`)).join('') : '';
@@ -68,11 +72,12 @@ export function mountStats(root, api, { canRefresh = false, canAuto = false } = 
       html = groupRows(list.slice(0, more ? 50 : 10), x => cat === 'mahalla' ? x.key : x.key);
     }
     const best = cat === 'sardor' ? st.top[0] : list[0];
+    const bestLine = b => cat === 'eko' ? `${b.eco} ta eko aksiyada qatnashgan` : `${b.done} ta bajarilgan topshiriq · ${pct(b.done, b.ans)}%`;
     return `<div class="chips" id="stCats" role="group" aria-label="Reyting turi" style="margin-bottom:12px">${cats.map(([k, l]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${k === cat}">${l}</button>`).join('')}</div>
-      ${best ? `<div class="card best"><small>Eng yaxshi ${cats.find(c => c[0] === cat)[1].toLowerCase()}</small><b>${cat === 'sardor' ? esc(best.name) : best.key}</b><span>${best.done} ta bajarilgan topshiriq · ${pct(best.done, best.ans)}%</span></div>` : ''}
-      <div class="card">${html || '<p class="empty">Hali bajarilgan topshiriq yo\'q.</p>'}
+      ${best ? `<div class="card best"><small>Eng yaxshi ${cats.find(c => c[0] === cat)[1].toLowerCase()}</small><b>${cat === 'sardor' || cat === 'eko' ? esc(best.name) : best.key}</b><span>${bestLine(best)}</span></div>` : ''}
+      <div class="card">${html || (cat === 'eko' ? '<p class="empty">Hali QR bilan tasdiqlangan eko aksiya yo\'q.</p>' : '<p class="empty">Hali bajarilgan topshiriq yo\'q.</p>')}
       ${list.length > 10 ? `<button type="button" class="plain" id="stMore">${more ? 'Kamroq' : 'Hammasini ko\'rish'}</button>` : ''}</div>
-      <p class="muted" style="font-size:13px">Reyting asosi: "Bajarildi" deb javob berilgan topshiriqlar soni. Yonida bajarish foizi: bajarildi / javob berilgan topshiriqlar.${cat === 'mahalla' ? ' Mahallalardan eng yaxshi 30 tasi ko\'rsatiladi.' : ''}</p>`;
+      ${cat === 'eko' ? `<p class="muted" style="font-size:13px">Eko reyting asosi: eko aksiyada QR kod bilan tasdiqlangan qatnashuvlar soni.${st.ecoEvents ? ` Jami ${st.ecoEvents} ta aksiya, ${st.ecoTotal || 0} ta qatnashuv.` : ''}</p>` : `<p class="muted" style="font-size:13px">Reyting asosi: "Bajarildi" deb javob berilgan topshiriqlar soni. Yonida bajarish foizi: bajarildi / javob berilgan topshiriqlar.${cat === 'mahalla' ? ' Mahallalardan eng yaxshi 30 tasi ko\'rsatiladi.' : ''}</p>`}`;
   }
 
   function share() {

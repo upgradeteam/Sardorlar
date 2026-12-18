@@ -1,6 +1,6 @@
 // Yutuqlar (kuboklar) va Tumanlar reytingi.
-import { esc, today } from './core.js?v=11';
-import { REGIONS } from './regions.js?v=11';
+import { esc, today } from './core.js?v=12';
+import { REGIONS } from './regions.js?v=12';
 
 const short = r => String(r || '').replace(' viloyati', '').replace(' Respublikasi', '');
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
@@ -34,14 +34,19 @@ export const TROPHIES = [
   { id: 'sp5', e: '⚡', n: 'Sprinter', tier: 'gold', goal: 5, v: c => c.sprints, d: "5 marta birinchi 10 sardor qatorida bo'ldingiz.", how: "5 ta topshiriqni birinchi 10 kishi ichida bajaring.", left: n => `Yana ${n} marta birinchi 10 talikka kiring` },
   { id: 'first', e: '🥇', n: 'Chaqmoq', tier: 'gold', goal: 1, v: c => c.firsts, d: "Topshiriqni hammadan birinchi bo'lib bajardingiz.", how: "Yangi topshiriqni hammadan oldin bajaring.", left: () => "Keyingi topshiriqni birinchi bo'lib bajaring" },
   { id: 'top20', e: '🏆', n: 'Respublika yulduzi', tier: 'gold', goal: 1, v: c => c.rank && c.rank <= 20 ? 1 : 0, d: "Respublika reytingining eng yaxshi 20 sardori qatoridasiz.", how: "Reytingda birinchi 20 talikka kiring.", left: () => "Reytingda birinchi 20 talikka kiring" },
+  { id: 'eco1', e: '🌱', n: 'Yashil qadam', tier: 'bronze', goal: 1, v: c => c.eco, d: "Birinchi eko aksiyada qatnashdingiz.", how: "Eko aksiyaga yoziling va joyida QR kodni skanerlang.", left: () => "Eko aksiyaga yoziling va borib QR kodni skanerlang" },
+  { id: 'eco5', e: '🌿', n: 'Eco-friendly sardor', tier: 'silver', goal: 5, v: c => c.eco, d: "5 ta eko aksiyada qatnashdingiz.", how: "5 ta eko aksiyada qatnashing (QR bilan tasdiqlangan).", left: n => `Yana ${n} ta eko aksiyada qatnashing` },
+  { id: 'eco20', e: '🌳', n: 'Tabiat himoyachisi', tier: 'gold', goal: 20, v: c => c.eco, d: "20 ta eko aksiyada qatnashdingiz.", how: "20 ta eko aksiyada qatnashing.", left: n => `Yana ${n} ta eko aksiyada qatnashing` },
+  { id: 'org1', e: '📣', n: 'Tashabbuskor', tier: 'silver', goal: 1, v: c => c.org, d: "Birinchi eko aksiyani o'zingiz tashkil qildingiz.", how: "Eko aksiyalar bo'limida aksiya e'lon qiling.", left: () => "Eko aksiya e'lon qiling" },
+  { id: 'org5', e: '🌍', n: 'Yashil yetakchi', tier: 'gold', goal: 5, v: c => c.org, d: "5 ta eko aksiyani tashkil qildingiz.", how: "5 ta eko aksiya tashkil qiling.", left: n => `Yana ${n} ta aksiya tashkil qiling` },
   { id: 'champ', e: '👑', n: 'Bosh chempion', tier: 'legend', goal: 1, v: c => c.rank === 1 ? 1 : 0, d: "Respublika reytingida 1-o'rindasiz.", how: "Respublika reytingida 1-o'ringa chiqing.", left: () => "Respublika reytingida 1-o'ringa chiqing" }
 ];
 export const TIER = { bronze: 'Bronza', silver: 'Kumush', gold: 'Oltin', legend: 'Afsonaviy' };
 // Tavsiyanomaga olib boradigan qiyin kuboklar.
-export const HARD = ['t50', 't100', 's30', 's100', 'sp5', 'champ', 'd365'];
+export const HARD = ['t50', 't100', 's30', 's100', 'sp5', 'champ', 'd365', 'eco20'];
 
 // ctx: { profile, activity, tasks (menga tegishli), mine (tid -> javob), stats }
-export function achContext({ profile, activity, tasks = [], mine = {}, stats = null }) {
+export function achContext({ profile, activity, tasks = [], mine = {}, stats = null, eco = null }) {
   const id = profile?.id, t0 = profile?.at || 0, now = today();
   let sprints = 0, firsts = 0, skipped = 0, onTime = 0;
   for (const t of tasks) {
@@ -56,7 +61,7 @@ export function achContext({ profile, activity, tasks = [], mine = {}, stats = n
   return {
     reg: !!profile, at: t0, days: activity?.days || 0, streak: activity?.streak || 0, best: activity?.best || 0,
     done: profile?.done || 0, answered: profile?.answered || 0, sprints, firsts, skipped,
-    noskip: skipped ? 0 : onTime, rank: ri >= 0 ? ri + 1 : 0
+    noskip: skipped ? 0 : onTime, rank: ri >= 0 ? ri + 1 : 0, eco: eco?.came || 0, org: eco?.organized || 0
   };
 }
 export function evalTrophies(c) {

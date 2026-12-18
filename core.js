@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=11';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=11';
+import { FIREBASE, EMULATOR } from './config.js?v=12';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=12';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -12,7 +12,9 @@ export const normPhone = v => {
 };
 // Qidiruv matni telefon raqamiga o'xshasa (kamida 9 raqam), to'liq raqamga aylantiriladi.
 export const phoneQuery = q => { const d = String(q || '').replace(/[\s+()-]/g, ''); return /^\d{9,12}$/.test(d) ? normPhone(d) : ''; };
-export const showPhone = p => p ? `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}` : '';
+export const showPhone = p => !p ? '' : p.includes('*') ? `+${p.slice(0, 5)} *** ** ${p.slice(-2)}` : `+${p.slice(0, 3)} ${p.slice(3, 5)} ${p.slice(5, 8)} ${p.slice(8, 10)} ${p.slice(10)}`;
+// Qo'ng'iroq qilsa bo'ladigan to'liq raqammi (yulduzchali raqam emas).
+export const callable = p => /^998\d{9}$/.test(p || '');
 export const tgLink = t => { const u = String(t || '').replace(/^@/, '').replace(/^https?:\/\/t\.me\//, ''); return /^[A-Za-z0-9_]{3,40}$/.test(u) ? 'https://t.me/' + u : ''; };
 export const validProof = p => p === '' || /^https:\/\/t\.me\/[^\s]{2,280}$/.test(p);
 export const fmtDate = ms => { if (!ms) return ''; const d = new Date(ms); return d.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short', year: 'numeric' }); };
@@ -42,6 +44,12 @@ export function errText(e) {
     'phone-taken': "Bu telefon raqami boshqa sardor nomida ro'yxatdan o'tgan.",
     'not-found': "Topilmadi.",
     'demo-account': "Bu sinov (demo) hisob. Unga admin berib bo'lmaydi.",
+    'eco-full': "Bu aksiyada bo'sh joy qolmadi.",
+    'eco-own': "O'zingiz tashkil qilgan aksiyaga yozilish shart emas.",
+    'eco-came': "Kelganingiz belgilangan, endi yozilishni bekor qilib bo'lmaydi.",
+    'eco-already': 'Siz bu aksiyada allaqachon belgilangansiz.',
+    'eco-not-joined': "Avval aksiyaga yoziling, keyin QR kodni skanerlang.",
+    'eco-bad-code': "Kod noto'g'ri yoki eskirgan. Tashkilotchining telefonidagi yangi QR kodni skanerlang.",
     'self-chat': "O'zingizga yozib bo'lmaydi.",
     'bad-news': "Sarlavha (3-120 belgi) va matn (2000 belgigacha) yozing. Havola https:// bilan boshlansin."
   };
@@ -188,7 +196,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=11').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=12').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 
@@ -227,17 +235,17 @@ export function cascade(regionSel, districtBox, mahallaBox, { all = false, allTe
 }
 
 // ================= NAMUNA (DEMO) HISOBLAR =================
-// Sinov uchun to'qima sardorlar. Har birida demo: true, ID si demo_ + telefon raqami.
-// Raqamlar 998 90/91/93/94 + tasodifiy 7 raqam. Hech kim ular nomidan kira olmaydi.
-// Haqiqiy sardor shu raqam bilan ro'yxatdan o'tsa, demo hisob avtomatik o'chadi.
-export const DEMO_TOTAL = 1563;
+// Sinov uchun to'qima sardorlar. Har birida demo: true, ID si demo_0001 ko'rinishida.
+// Raqam faqat yulduzchali saqlanadi: +99890 *** ** 56. To'liq raqam umuman yozilmaydi,
+// shuning uchun begona odamning raqami chiqib qolmaydi. Hech kim ular nomidan kira olmaydi.
+export const DEMO_TOTAL = 915;
 const FIRST_M = ['Abdulla', 'Akmal', 'Alisher', 'Anvar', 'Asadbek', 'Aziz', 'Bahodir', 'Bekzod', 'Bobur', 'Doniyor', 'Elyor', 'Farrux', 'Firdavs', 'Islom', 'Ibrohim', 'Jahongir', 'Jasur', 'Javohir', 'Kamron', 'Mirjalol', 'Muhammadali', 'Nodir', 'Otabek', 'Ozodbek', 'Rustam', 'Sanjar', 'Sardor', 'Sherzod', 'Shohruh', 'Sirojiddin', 'Temur', 'Umid', 'Xurshid', 'Yusuf', 'Zafar', 'Diyorbek', 'Ulug\'bek', 'Abbos', 'Behruz', 'Ilhom'];
 const FIRST_F = ['Aziza', 'Barno', 'Charos', 'Dilnoza', 'Dildora', 'Durdona', 'Feruza', 'Gulnoza', 'Gulruh', 'Hilola', 'Iroda', 'Kamola', 'Lobar', 'Madina', 'Malika', 'Mohinur', 'Munisa', 'Nargiza', 'Nigora', 'Nilufar', 'Robiya', 'Sabina', 'Sevara', 'Shahzoda', 'Shahnoza', 'Sitora', 'Umida', 'Xadicha', 'Yulduz', 'Zarina', 'Zilola', 'Mohira', 'Ruxshona', 'Oydin', 'Marjona', 'Asal', 'Sarvinoz', 'Mubina', 'Gulasal', 'Fotima'];
 const LAST = ['Abdullayev', 'Aliyev', 'Azimov', 'Boboyev', 'Ergashev', 'Hamidov', 'Ismoilov', 'Jo\'rayev', 'Karimov', 'Mahmudov', 'Mirzayev', 'Mo\'minov', 'Nazarov', 'Nurmatov', 'Olimov', 'Qodirov', 'Rahimov', 'Rasulov', 'Sadikov', 'Salimov', 'Sharipov', 'Sobirov', 'Sultonov', 'Tursunov', 'Usmonov', 'Valiyev', 'Xolmatov', 'Yo\'ldoshev', 'Yusupov', 'Zokirov', 'Hasanov', 'To\'xtayev', 'Qosimov', 'Raximov', 'Tojiboyev', 'Umarov', 'Xasanov', 'Ahmedov', 'Bakirov', 'Davronov'];
 // Taxminiy aholi ulushi bo'yicha viloyatlarga taqsimlash.
 const HOME_REGION = "Farg'ona viloyati";
 const REGION_WEIGHT = { "Andijon viloyati": 34, "Buxoro viloyati": 20, "Farg'ona viloyati": 40, "Jizzax viloyati": 15, "Namangan viloyati": 30, "Navoiy viloyati": 11, "Qashqadaryo viloyati": 36, "Qoraqalpog'iston Respublikasi": 20, "Samarqand viloyati": 42, "Sirdaryo viloyati": 9, "Surxondaryo viloyati": 29, "Toshkent viloyati": 30, "Toshkent shahri": 30, "Xorazm viloyati": 19 };
-export const demoId = phone => 'demo_' + phone;
+export const demoId = i => 'demo_' + String(i).padStart(4, '0');
 const DEMO_PREFIX = ['90', '91', '93', '94'];
 export async function genSamples(from = 1, to = DEMO_TOTAL) {
   let seed = 20261217;
@@ -246,9 +254,11 @@ export async function genSamples(from = 1, to = DEMO_TOTAL) {
   // Taxminan 100 tasi boshqa viloyatlardan, qolgani Farg'ona viloyatidan.
   const regions = Object.keys(REGIONS).filter(r => r !== HOME_REGION), wsum = regions.reduce((n, r) => n + (REGION_WEIGHT[r] || 20), 0);
   const pickOther = () => { let x = rnd() * wsum; for (const r of regions) { x -= REGION_WEIGHT[r] || 20; if (x < 0) return r; } return regions[0]; };
-  const pickRegion = i => i % 16 === 0 ? pickOther() : HOME_REGION;
-  const now = Date.now(), out = [], used = new Set();
-  const phone = () => { for (;;) { const p = '998' + pick(DEMO_PREFIX) + String(Math.floor(rnd() * 1e7)).padStart(7, '0'); if (!used.has(p)) { used.add(p); return p; } } };
+  // Har bir viloyatda kamida bitta sardor bo'lsin: avval hammasidan bittadan, keyin vazniga qarab.
+  let others = 0;
+  const pickRegion = i => i % 9 === 0 ? (others < regions.length ? regions[others++] : pickOther()) : HOME_REGION;
+  const now = Date.now(), out = [];
+  const phone = () => '998' + pick(DEMO_PREFIX) + '*****' + String(Math.floor(rnd() * 100)).padStart(2, '0');
   for (let i = 1; i <= to; i++) {
     const region = pickRegion(i);
     let district, list = [];
@@ -261,11 +271,44 @@ export async function genSamples(from = 1, to = DEMO_TOTAL) {
     const ph = phone();
     // Topshiriqlarga javoblar soni: ko'pchilik faol, ba'zilar hali javob bermagan.
     const answered = rnd() < 0.15 ? 0 : 1 + Math.floor(rnd() * 14), done = Math.round(answered * (0.35 + rnd() * 0.65));
+    // Eko aksiyalarda qatnashgani (QR bilan belgilangan) soni.
+    const eco = rnd() < 0.45 ? 0 : 1 + Math.floor(rnd() * rnd() * 9);
     if (i < from || !mahalla) continue;
-    out.push({ id: demoId(ph), name, nameLower: name.toLowerCase(), phone: ph, telegram: '', region, district, mahalla, type, gender: female ? 'f' : 'm', done, answered, at, updated: at, demo: true });
+    out.push({ id: demoId(i), name, nameLower: name.toLowerCase(), phone: ph, telegram: '', region, district, mahalla, type, gender: female ? 'f' : 'm', done, answered, eco, at, updated: at, demo: true });
   }
   return out;
 }
+
+// ================= MUAMMOLAR VA EKO AKSIYALAR (umumiy) =================
+export const PROB_CATS = ["Ta'lim", "Sog'liq", 'Bandlik', "Bo'sh vaqt va sport", 'Ijtimoiy yordam', 'Xavfsizlik', 'Ekologiya', 'Boshqa'];
+export const PROB_STATUS = { new: { t: 'Yangi', c: 'need' }, work: { t: "Ko'rib chiqilmoqda", c: 'no' }, done: { t: 'Hal qilindi', c: 'ok' } };
+export function checkProblem(f) {
+  if (!PROB_CATS.includes(f.category)) return 'Muammo turini tanlang.';
+  if (String(f.text || '').trim().length < 10) return "Muammoni kamida 10 ta harf bilan yozing.";
+  if (String(f.text).length > 2000) return 'Matn juda uzun (2000 belgigacha).';
+  if (String(f.street || '').length > 120) return "Ko'cha nomi juda uzun.";
+  if (f.link && !validProof(f.link)) return "Havola https://t.me/ bilan boshlanishi kerak.";
+  return '';
+}
+export function checkEco(f) {
+  if (String(f.title || '').trim().length < 3) return 'Aksiya nomini yozing.';
+  if (String(f.place || '').trim().length < 3) return "Qayerda bo'lishini yozing.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || '')) return 'Sanani tanlang.';
+  if (f.date < today()) return "O'tib ketgan sana tanlangan.";
+  if (!/^[0-2]\d:[0-5]\d$/.test(f.time || '')) return 'Vaqtni tanlang.';
+  if (!(Number.isInteger(f.need) && f.need >= 1 && f.need <= 500)) return 'Nechta volontyor kerakligini yozing (1 dan 500 gacha).';
+  if (!f.region || !f.district) return 'Viloyat va tumanni tanlang.';
+  if (String(f.note || '').length > 500) return 'Izoh juda uzun.';
+  return '';
+}
+// QR kod: 8 ta belgi, adashtiradigan harflarsiz. Har daqiqada yangilanadi, 2 daqiqa amal qiladi.
+export function newCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(8));
+  return [...b].map(x => A[x % A.length]).join('');
+}
+export const QR_LIFE = 120000;
+const ecoClean = f => ({ title: f.title.trim(), place: f.place.trim(), note: (f.note || '').trim(), lat: typeof f.lat === 'number' ? Math.round(f.lat * 1e5) / 1e5 : null, lng: typeof f.lng === 'number' ? Math.round(f.lng * 1e5) / 1e5 : null, region: f.region, district: f.district, date: f.date, time: f.time, need: f.need });
+const ecoSort = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
 
 // Profildan katalogda ko'rinadigan qism. Yashirilgan raqam/Telegram bo'sh qoladi
 // (haqiqiysi faqat egasi va adminlar ko'radigan sardorPrivate da saqlanadi).
@@ -286,20 +329,23 @@ export function nextActivity(old, day) {
   return { day, days: old.days + 1, streak, best: Math.max(old.best, streak) };
 }
 // Tavsiyanoma nomzodi bo'ladigan qiyin kuboklar (qoidalar bilan tekshiriladigan ma'lumotdan).
-export function hardTrophies({ done = 0, best = 0, sprints = 0, champ = false }) {
+export function hardTrophies({ done = 0, best = 0, sprints = 0, champ = false, eco = 0 }) {
   const t = [];
   if (done >= 100) t.push("Yuzlik (100 ta bajarilgan topshiriq)"); else if (done >= 50) t.push("Ellik (50 ta bajarilgan topshiriq)");
   if (best >= 100) t.push("Temir iroda (100 kun ketma-ket)"); else if (best >= 30) t.push("Oylik olov (30 kun ketma-ket)");
   if (sprints >= 5) t.push(`Sprinter (${sprints} marta birinchi 10 talikda)`);
   if (champ) t.push('Bosh chempion (respublika reytingida 1-o\'rin)');
+  if (eco >= 20) t.push(`Tabiat himoyachisi (${eco} ta eko aksiya)`);
   return t;
 }
 export function tashkentDay(ms = Date.now()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 }
-export function buildStats(list) {
-  const st = { at: Date.now(), total: list.length, gender: { m: 0, f: 0 }, regions: {}, districts: {}, types: {}, mahallas: [], top: [] };
-  const add = (o, k, s) => { const a = o[k] ||= { n: 0, done: 0, ans: 0 }; a.n++; a.done += s.done || 0; a.ans += s.answered || 0; };
+// eco: { uid: QR bilan tasdiqlangan aksiyalar soni } (ecoStats dan); demo hisoblarda s.eco.
+export function buildStats(list, eco = {}, ecoEvents = 0) {
+  const st = { at: Date.now(), total: list.length, gender: { m: 0, f: 0 }, regions: {}, districts: {}, types: {}, mahallas: [], top: [], ecoTop: [], ecoTotal: 0, ecoEvents };
+  const ecoOf = s => s.demo ? (s.eco || 0) : (eco[s.id] || 0);
+  const add = (o, k, s) => { const a = o[k] ||= { n: 0, done: 0, ans: 0, eco: 0 }; a.n++; a.done += s.done || 0; a.ans += s.answered || 0; a.eco += ecoOf(s); };
   const mh = {};
   for (const s of list) {
     if (s.gender in st.gender) st.gender[s.gender]++;
@@ -307,6 +353,8 @@ export function buildStats(list) {
     add(mh, s.region + '|' + s.district + '|' + s.mahalla, s);
   }
   st.mahallas = Object.entries(mh).filter(([, a]) => a.done).map(([k, a]) => { const [r, d, m] = k.split('|'); return { r, d, m, ...a }; }).sort((a, b) => b.done - a.done || b.n - a.n).slice(0, 30);
+  st.ecoTotal = list.reduce((n, s) => n + ecoOf(s), 0);
+  st.ecoTop = list.filter(s => ecoOf(s)).sort((a, b) => ecoOf(b) - ecoOf(a)).slice(0, 20).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, mahalla: s.mahalla, gender: s.gender || '', eco: ecoOf(s) }));
   st.top = list.filter(s => s.done).sort((a, b) => b.done - a.done).slice(0, 20).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, mahalla: s.mahalla, type: s.type, gender: s.gender || '', done: s.done || 0, ans: s.answered || 0 }));
   return st;
 }
@@ -322,7 +370,7 @@ export function initFont(seg) {
 }
 
 // ======================= DEMO REJIMI =======================
-const DEMO_KEY = 'sn_demo_v5';
+const DEMO_KEY = 'sn_demo_v6';
 export const DEMO_SUPER = 'super@demo.uz';
 function demoSeed() {
   const now = Date.now(), day = 864e5;
@@ -361,11 +409,24 @@ async function fullSeed() {
   const d = demoSeed(), gen = await genSamples(1), n = d.sardors.length;
   // Qo'lda yozilgan namunalar ham generator bergan raqam va ID ni oladi.
   const ids = {};
-  d.sardors.forEach((s, k) => { s.phone = gen[k].phone; s.done = gen[k].done; s.answered = gen[k].answered; ids[s.id] = s.id = demoId(s.phone); s.updated = s.at; });
+  d.sardors.forEach((s, k) => { s.phone = gen[k].phone; s.done = gen[k].done; s.answered = gen[k].answered; s.eco = gen[k].eco; ids[s.id] = s.id = gen[k].id; s.updated = s.at; });
   d.reports.forEach(r => { r.uid = ids[r.uid]; r.phone = d.sardors.find(s => s.id === r.uid).phone; });
   d.sardors.push(...gen.slice(n));
+  // Namuna eko aksiyalar va muammolar (demo sahifa bo'sh ko'rinmasligi uchun).
+  const day = 864e5, iso = ms => new Date(ms).toISOString().slice(0, 10), sd = k => d.sardors[k];
+  const ev = (k, title, place, lat, lng, inDays, time, need, count, note) => ({ id: 'eko' + k, title, place, note, lat, lng, region: sd(k).region, district: sd(k).district, date: iso(Date.now() + inDays * day), time, need, count, came: 0, by: sd(k).id, byName: sd(k).name, at: Date.now() - day, people: {}, checkins: {}, secret: null });
+  d.eco = [
+    ev(0, "Oltiariq bog'ida plogging", "Oltiariq markaziy bog'i, asosiy darvoza oldi", null, null, 2, '08:00', 25, 14, "Qo'lqop va qoplar beriladi. Qulay kiyim va suv olib keling."),
+    ev(3, "Daryo bo'yini tozalaymiz", "Urgut, Gulobod mahallasi, ko'prik yonida", null, null, 5, '09:30', 15, 6, ''),
+    ev(1, "Maktab hovlisiga ko'chat ekish", "Marg'ilon, 12-maktab hovlisi", null, null, 9, '10:00', 30, 3, "Ko'chatlarni hokimiyat beradi, belkurak olib keling.")
+  ];
+  for (const e of d.eco) for (let j = 0; j < e.count; j++) { const x = d.sardors[20 + j * 7 + e.need]; e.people[x.id] = { name: x.name, at: Date.now() - day / 2 }; }
+  d.problems = [
+    { k: 0, street: "Navro'z ko'chasi", category: "Bo'sh vaqt va sport", text: "Mahallamizda yoshlar uchun sport maydonchasi yo'q. Bolalar yo'lda futbol o'ynashadi, bu xavfli.", status: 'work', note: "Hokimiyat bilan uchrashuv belgilandi." },
+    { k: 2, street: 'Gavhar 3-tor', category: "Ta'lim", text: "Mahalla kutubxonasida zamonaviy kitoblar kam, o'smirlar uchun ingliz tili to'garagi kerak.", status: 'new', note: '' }
+  ].map((x, j) => { const p = sd(x.k), at = Date.now() - (j + 1) * day; return { id: 'pr' + j, uid: p.id, name: p.name, phone: p.phone, region: p.region, district: p.district, mahalla: p.mahalla, street: x.street, category: x.category, text: x.text, link: '', status: x.status, note: x.note, at, updated: at }; });
   // Demo sahifa ochilishi bilan bugungi statistika tayyor turadi (namunaviy sardorlar ham hisoblanadi).
-  const st = { ...buildStats(d.sardors), day: tashkentDay() };
+  const st = { ...buildStats(d.sardors, {}, d.eco.length), day: tashkentDay() };
   d.stats = st; d.daily = { [st.day]: st };
   return d;
 }
@@ -378,7 +439,8 @@ async function demoBackend() {
   const me = () => db.users.find(u => u.id === db.session) || null;
   const emit = () => { const u = me(); listeners.forEach(f => f(u ? { uid: u.id, email: u.email } : null)); };
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
-  db.chats ||= []; db.msgs ||= {}; db.news ||= []; db.activity ||= {};
+  db.chats ||= []; db.msgs ||= {}; db.news ||= []; db.activity ||= {}; db.problems ||= []; db.eco ||= []; db.ecoStats ||= {};
+  const ecoOut = e => { const { people, checkins, secret, ...rest } = e; return { ...rest }; };
   const chatL = new Set(), msgL = new Map();
   const myChats = () => db.chats.filter(c => c.members.includes(db.session)).map(c => ({ ...c })).sort((a, b) => b.updated - a.updated);
   function chatEmit() { chatL.forEach(f => f()); msgL.forEach((cid, f) => f()); }
@@ -405,9 +467,6 @@ async function demoBackend() {
     async saveProfile(p) {
       const id = db.session; if (!id) fail('permission-denied');
       const owner = db.phones[p.phone]; if (owner && owner !== id) fail('phone-taken');
-      // Shu raqamli demo hisob bo'lsa, u o'chadi va raqam haqiqiy sardorga o'tadi.
-      const dm = db.sardors.find(x => x.demo && x.phone === p.phone);
-      if (dm) { db.sardors = db.sardors.filter(x => x !== dm); db.reports = db.reports.filter(r => r.uid !== dm.id); }
       const old = db.sardors.find(x => x.id === id), oldPhone = old ? (old.phone || db.priv[id]?.phone) : '';
       if (oldPhone && oldPhone !== p.phone) delete db.phones[oldPhone];
       db.phones[p.phone] = id;
@@ -443,7 +502,7 @@ async function demoBackend() {
       const top = db.stats?.top?.[0]?.id, sp = {};
       db.tasks.forEach(t => (t.fast || []).forEach(u => sp[u] = (sp[u] || 0) + 1));
       return db.sardors.filter(s => !s.demo).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, phone: s.phone,
-        trophies: hardTrophies({ done: s.done || 0, best: db.activity[s.id]?.best || 0, sprints: sp[s.id] || 0, champ: top === s.id }) }))
+        trophies: hardTrophies({ done: s.done || 0, best: db.activity[s.id]?.best || 0, sprints: sp[s.id] || 0, champ: top === s.id, eco: db.ecoStats[s.id]?.came || 0 }) }))
         .filter(c => c.trophies.length).sort((a, b) => b.trophies.length - a.trophies.length);
     },
     async search({ region, district, mahalla, type, q }) {
@@ -462,7 +521,8 @@ async function demoBackend() {
     async stats() { await needSardorOrAdmin(); return db.stats || null; },
     async refreshStats() {
       await needAdmin();
-      const st = { ...buildStats(db.sardors), day: tashkentDay() };
+      const eco = Object.fromEntries(Object.entries(db.ecoStats).map(([k, v]) => [k, v.came || 0]));
+      const st = { ...buildStats(db.sardors, eco, db.eco.length), day: tashkentDay() };
       db.stats = st; (db.daily ||= {})[st.day] = st; save(); return st;
     },
     // Kuniga bir marta: admin panel ochilganda bugungi statistika hali yo'q bo'lsa hisoblanadi.
@@ -473,9 +533,63 @@ async function demoBackend() {
     async grant(s, phone) { if (await api.role() !== 'super') fail('permission-denied'); if (s.demo) fail('demo-account'); if (!db.admins.some(a => a.uid === s.id)) db.admins.push({ uid: s.id, name: s.name, phone: s.phone || phone || '', at: Date.now() }); save(); },
     async revoke(uid) { if (await api.role() !== 'super') fail('permission-denied'); db.admins = db.admins.filter(a => a.uid !== uid); save(); },
     async demoCount() { await needAdmin(); return db.sardors.filter(s => s.demo).length; },
-    async loadDemo() { if (await api.role() !== 'super') fail('permission-denied'); const have = new Set(db.sardors.map(s => s.id)); db.sardors.push(...(await genSamples()).filter(s => !have.has(s.id) && !db.phones[s.phone])); save(); await api.refreshStats(); },
+    async loadDemo() { if (await api.role() !== 'super') fail('permission-denied'); const have = new Set(db.sardors.map(s => s.id)); db.sardors = db.sardors.filter(s => !s.demo); db.sardors.push(...await genSamples()); save(); await api.refreshStats(); },
     async deleteDemo() { if (await api.role() !== 'super') fail('permission-denied'); const gone = new Set(db.sardors.filter(s => s.demo).map(s => s.id)); db.sardors = db.sardors.filter(s => !s.demo); db.reports = db.reports.filter(r => !gone.has(r.uid)); db.admins = db.admins.filter(a => !gone.has(a.uid)); save(); await api.refreshStats(); return gone.size; },
     async resetDemo() { db = await fullSeed(); save(); emit(); chatEmit(); },
+    // ---- muammolar (demo) ----
+    async addProblem(f) {
+      const p = await api.profile(); if (!p || p.demo) fail('permission-denied');
+      const e = checkProblem(f); if (e) fail(e);
+      const at = Date.now();
+      db.problems.unshift({ id: 'p' + at.toString(36), uid: p.id, name: p.name, phone: db.priv[p.id]?.phone || p.phone, region: p.region, district: p.district, mahalla: p.mahalla, street: (f.street || '').trim(), category: f.category, text: f.text.trim(), link: f.link || '', status: 'new', note: '', at, updated: at });
+      save();
+    },
+    async myProblems() { return db.problems.filter(x => x.uid === db.session).map(x => ({ ...x })); },
+    async problems() { await needAdmin(); return db.problems.map(x => ({ ...x })).sort((a, b) => b.at - a.at); },
+    async setProblem(id, status, note = '') { await needAdmin(); const x = db.problems.find(y => y.id === id); if (!x || !PROB_STATUS[status]) fail('not-found'); x.status = status; x.note = String(note).slice(0, 500); x.updated = Date.now(); save(); },
+    // ---- eko aksiyalar (demo) ----
+    async ecoList() { await needSardorOrAdmin(); const t = today(); return db.eco.filter(e => e.date >= t).map(ecoOut).sort(ecoSort).slice(0, 60); },
+    async ecoRecent() { await needAdmin(); return db.eco.map(ecoOut).sort((a, b) => ecoSort(b, a)).slice(0, 100); },
+    async ecoMineOrganized() { return db.eco.filter(e => e.by === db.session).map(ecoOut).sort((a, b) => ecoSort(b, a)); },
+    async ecoGet(id) { await needSardorOrAdmin(); const e = db.eco.find(x => x.id === id); if (!e) fail('not-found'); return { ...ecoOut(e), joined: !!e.people[db.session], checked: !!e.checkins[db.session] }; },
+    async ecoCreate(f) {
+      const p = await api.profile(), r = await api.role();
+      if ((!p || p.demo) && r !== 'super' && r !== 'admin') fail('permission-denied');
+      const e = checkEco(f); if (e) fail(e);
+      const id = 'e' + Date.now().toString(36);
+      db.eco.push({ id, ...ecoClean(f), count: 0, came: 0, by: db.session, byName: p?.name || 'Admin', at: Date.now(), people: {}, checkins: {}, secret: null });
+      save(); return id;
+    },
+    async ecoDelete(id) { const e = db.eco.find(x => x.id === id); const r = await api.role(); if (!e || (e.by !== db.session && r !== 'super' && r !== 'admin')) fail('permission-denied'); db.eco = db.eco.filter(x => x !== e); save(); },
+    async ecoJoin(id) {
+      const p = await api.profile(); if (!p || p.demo) fail('permission-denied');
+      const e = db.eco.find(x => x.id === id); if (!e) fail('not-found');
+      if (e.by === p.id) fail('eco-own'); if (e.people[p.id]) return; if (e.count >= e.need) fail('eco-full');
+      e.people[p.id] = { name: p.name, at: Date.now() }; e.count++; save();
+    },
+    async ecoLeave(id) { const e = db.eco.find(x => x.id === id); if (!e || !e.people[db.session]) return; if (e.checkins[db.session]) fail('eco-came'); delete e.people[db.session]; e.count--; save(); },
+    async ecoPeople(id) {
+      const e = db.eco.find(x => x.id === id); if (!e) fail('not-found');
+      const r = await api.role(), boss = e.by === db.session || r === 'super' || r === 'admin';
+      return Object.entries(e.people).map(([uid, v]) => ({ id: uid, name: v.name, at: v.at, came: boss ? !!e.checkins[uid] : null })).sort((a, b) => a.at - b.at);
+    },
+    async ecoQr(id) {
+      const e = db.eco.find(x => x.id === id); if (!e || e.by !== db.session) fail('permission-denied');
+      e.secret = { code: newCode(), exp: Date.now() + QR_LIFE }; save(); return { ...e.secret };
+    },
+    async ecoCheckin(id, code) {
+      const p = await api.profile(); if (!p || p.demo) fail('permission-denied');
+      const e = db.eco.find(x => x.id === id); if (!e) fail('not-found');
+      if (e.checkins[p.id]) fail('eco-already');
+      if (!e.people[p.id]) fail('eco-not-joined');
+      if (!e.secret || String(code).toUpperCase() !== e.secret.code || Date.now() > e.secret.exp) fail('eco-bad-code');
+      e.checkins[p.id] = { name: p.name, at: Date.now() }; e.came++;
+      const s = db.ecoStats[p.id] ||= { came: 0 }; s.came++; s.last = id; s.at = Date.now(); save();
+    },
+    async myEco() {
+      const p = await api.profile(); if (!p) return { came: 0, organized: 0 };
+      return { came: p.demo ? p.eco || 0 : db.ecoStats[p.id]?.came || 0, organized: db.eco.filter(e => e.by === p.id).length };
+    },
     // ---- yangiliklar (demo) ----
     async news(n = 20, beforeAt = Infinity) {
       await needSardorOrAdmin();
@@ -559,10 +673,7 @@ async function firebaseBackend() {
       const old = await getDoc(doc(db, 'sardors', id));
       const oldPriv = old.exists() ? await getDoc(doc(db, 'sardorPrivate', id)).catch(() => null) : null;
       const oldPhone = old.exists() ? (old.data().phone || (oldPriv?.exists() ? oldPriv.data().phone : '') || '') : '';
-      const dm = await getDoc(doc(db, 'sardors', demoId(p.phone))).catch(() => null);
       const b = writeBatch(db);
-      // Shu raqamli demo hisob bo'lsa, u o'chadi va raqam haqiqiy sardorga o'tadi.
-      if (dm?.exists() && dm.data().demo === true) b.delete(dm.ref);
       if (oldPhone && oldPhone !== p.phone) b.delete(doc(db, 'phones', oldPhone));
       if (!ph.exists()) b.set(doc(db, 'phones', p.phone), { uid: id, at: Date.now() });
       const rec = { ...publicSardor(p), at: old.exists() ? old.data().at : Date.now(), updated: Date.now() };
@@ -602,18 +713,20 @@ async function firebaseBackend() {
     },
     // Tavsiyanoma nomzodlari: qiyin kubok egalari (demo hisoblar kirmaydi).
     async candidates() {
-      const [hi, act, tl, st] = await Promise.all([
+      const [hi, act, tl, st, ec] = await Promise.all([
         getDocs(query(collection(db, 'sardors'), where('done', '>=', 50), limit(300))).then(rows),
         getDocs(query(collection(db, 'activity'), where('best', '>=', 30), limit(300))).then(rows),
-        api.tasks(), api.stats().catch(() => null)]);
+        api.tasks(), api.stats().catch(() => null),
+        getDocs(query(collection(db, 'ecoStats'), where('came', '>=', 20), limit(300))).then(rows).catch(() => [])]);
+      const eco = {}; ec.forEach(e => eco[e.id] = e.came);
       const sp = {}; tl.forEach(t => (t.fast || []).forEach(u => sp[u] = (sp[u] || 0) + 1));
       const best = {}; act.forEach(a => best[a.id] = a.best);
       const champ = st?.top?.[0]?.id;
-      const ids = new Set([...hi.map(s => s.id), ...Object.keys(best), ...Object.keys(sp).filter(u => sp[u] >= 5), ...(champ ? [champ] : [])]);
+      const ids = new Set([...hi.map(s => s.id), ...Object.keys(best), ...Object.keys(eco), ...Object.keys(sp).filter(u => sp[u] >= 5), ...(champ ? [champ] : [])]);
       const byId = Object.fromEntries(hi.map(s => [s.id, s]));
       await Promise.all([...ids].filter(id => !byId[id]).map(async id => { const d = await getDoc(doc(db, 'sardors', id)).catch(() => null); if (d?.exists()) byId[id] = { id, ...d.data() }; }));
       return Object.values(byId).filter(s => !s.demo).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, phone: s.phone,
-        trophies: hardTrophies({ done: s.done || 0, best: best[s.id] || 0, sprints: sp[s.id] || 0, champ: champ === s.id }) }))
+        trophies: hardTrophies({ done: s.done || 0, best: best[s.id] || 0, sprints: sp[s.id] || 0, champ: champ === s.id, eco: eco[s.id] || 0 }) }))
         .filter(c => c.trophies.length).sort((a, b) => b.trophies.length - a.trophies.length);
     },
     async search({ region, district, mahalla, type, q }) {
@@ -674,7 +787,19 @@ async function firebaseBackend() {
         if (snap.size < 1000) break;
         last = snap.docs[snap.docs.length - 1];
       }
-      const st = { ...buildStats(all), day: tashkentDay() };
+      // Eko aksiyalarda qatnashganlar (QR bilan tasdiqlangan) va aksiyalar soni.
+      const eco = {};
+      let el = null;
+      for (;;) {
+        const ec = collection(db, 'ecoStats');
+        const snap = await getDocs(el ? query(ec, orderBy(documentId()), startAfter(el), limit(1000)) : query(ec, orderBy(documentId()), limit(1000))).catch(() => null);
+        if (!snap) break;
+        snap.docs.forEach(d => { eco[d.id] = d.data().came || 0; });
+        if (snap.size < 1000) break;
+        el = snap.docs[snap.docs.length - 1];
+      }
+      const events = await getCountFromServer(collection(db, 'eco')).then(r => r.data().count).catch(() => 0);
+      const st = { ...buildStats(all, eco, events), day: tashkentDay() };
       const b = writeBatch(db);
       b.set(doc(db, 'stats', 'current'), st); b.set(doc(db, 'statsDaily', st.day), st);
       await b.commit();
@@ -747,14 +872,77 @@ async function firebaseBackend() {
       await b.commit();
     },
     markRead: cid => F.updateDoc(doc(db, 'chats', cid), { ['read.' + uid()]: Date.now() }).catch(() => { }),
+    // ---- muammolar ----
+    async addProblem(f) {
+      const e = checkProblem(f); if (e) fail(e);
+      const p = await api.profile(); if (!p) fail('permission-denied');
+      const pv = await getDoc(doc(db, 'sardorPrivate', uid())), at = Date.now();
+      await setDoc(doc(collection(db, 'problems')), { uid: uid(), name: p.name, phone: pv.exists() ? pv.data().phone || '' : '', region: p.region, district: p.district, mahalla: p.mahalla, street: (f.street || '').trim(), category: f.category, text: f.text.trim(), link: f.link || '', status: 'new', note: '', at, updated: at });
+    },
+    async myProblems() { return rows(await getDocs(query(collection(db, 'problems'), where('uid', '==', uid()), limit(50)))).sort((a, b) => b.at - a.at); },
+    async problems() { return rows(await getDocs(query(collection(db, 'problems'), orderBy('at', 'desc'), limit(300)))); },
+    setProblem: (id, status, note = '') => F.updateDoc(doc(db, 'problems', id), { status, note: String(note).slice(0, 500), updated: Date.now() }),
+    // ---- eko aksiyalar ----
+    async ecoList() { return rows(await getDocs(query(collection(db, 'eco'), where('date', '>=', today()), orderBy('date'), limit(60)))).sort(ecoSort); },
+    async ecoRecent() { return rows(await getDocs(query(collection(db, 'eco'), orderBy('date', 'desc'), limit(100)))).sort((a, b) => ecoSort(b, a)); },
+    async ecoMineOrganized() { return rows(await getDocs(query(collection(db, 'eco'), where('by', '==', uid()), limit(50)))).sort((a, b) => ecoSort(b, a)); },
+    async ecoGet(id) {
+      const [e, pp, ck] = await Promise.all([getDoc(doc(db, 'eco', id)), getDoc(doc(db, 'eco', id, 'people', uid())), getDoc(doc(db, 'eco', id, 'checkins', uid())).catch(() => null)]);
+      if (!e.exists()) fail('not-found');
+      return { id, ...e.data(), joined: pp.exists(), checked: !!ck?.exists() };
+    },
+    async ecoCreate(f) {
+      const e = checkEco(f); if (e) fail(e);
+      const p = await api.profile().catch(() => null);
+      const ref = doc(collection(db, 'eco'));
+      await setDoc(ref, { ...ecoClean(f), count: 0, came: 0, by: uid(), byName: p?.name || 'Admin', at: Date.now() });
+      return ref.id;
+    },
+    ecoDelete: id => deleteDoc(doc(db, 'eco', id)),
+    async ecoJoin(id) {
+      const p = await api.profile(); if (!p) fail('permission-denied');
+      const e = await getDoc(doc(db, 'eco', id)); if (!e.exists()) fail('not-found');
+      if (e.data().by === uid()) fail('eco-own'); if (e.data().count >= e.data().need) fail('eco-full');
+      const b = writeBatch(db);
+      b.set(doc(db, 'eco', id, 'people', uid()), { name: p.name, at: Date.now() });
+      b.update(doc(db, 'eco', id), { count: F.increment(1) });
+      await b.commit();
+    },
+    async ecoLeave(id) {
+      if ((await getDoc(doc(db, 'eco', id, 'checkins', uid())).catch(() => null))?.exists()) fail('eco-came');
+      const b = writeBatch(db);
+      b.delete(doc(db, 'eco', id, 'people', uid()));
+      b.update(doc(db, 'eco', id), { count: F.increment(-1) });
+      await b.commit();
+    },
+    async ecoPeople(id, boss) {
+      const ppl = rows(await getDocs(query(collection(db, 'eco', id, 'people'), limit(500))));
+      let came = null;
+      if (boss) came = new Set((await getDocs(query(collection(db, 'eco', id, 'checkins'), limit(500)))).docs.map(d => d.id));
+      return ppl.map(x => ({ id: x.id, name: x.name, at: x.at, came: came ? came.has(x.id) : null })).sort((a, b) => a.at - b.at);
+    },
+    async ecoQr(id) { const q = { code: newCode(), exp: Date.now() + QR_LIFE }; await setDoc(doc(db, 'eco', id, 'secret', 'qr'), q); return q; },
+    async ecoCheckin(id, code) {
+      const p = await api.profile(); if (!p) fail('permission-denied');
+      const [pp, ck] = await Promise.all([getDoc(doc(db, 'eco', id, 'people', uid())), getDoc(doc(db, 'eco', id, 'checkins', uid()))]);
+      if (ck.exists()) fail('eco-already');
+      if (!pp.exists()) fail('eco-not-joined');
+      const at = Date.now(), b = writeBatch(db);
+      b.set(doc(db, 'eco', id, 'checkins', uid()), { code: String(code).toUpperCase().trim(), name: p.name, at });
+      b.update(doc(db, 'eco', id), { came: F.increment(1) });
+      b.set(doc(db, 'ecoStats', uid()), { came: F.increment(1), last: id, at }, { merge: true });
+      try { await b.commit(); } catch (er) { if (er?.code === 'permission-denied') fail('eco-bad-code'); throw er; }
+    },
+    async myEco() {
+      const [s, n] = await Promise.all([getDoc(doc(db, 'ecoStats', uid())).catch(() => null), getCountFromServer(query(collection(db, 'eco'), where('by', '==', uid()))).catch(() => null)]);
+      return { came: s?.exists() ? s.data().came || 0 : 0, organized: n ? n.data().count : 0 };
+    },
     // ---- namuna (demo) hisoblar: faqat super admin ----
     async demoCount() { return (await getCountFromServer(query(collection(db, 'sardors'), where('demo', '==', true)))).data().count; },
     async loadDemo(onStep) {
-      let list = await genSamples();
-      // Haqiqiy sardor egallagan raqamlar o'tkazib yuboriladi.
-      const taken = new Set();
-      for (let i = 0; i < list.length; i += 100) await Promise.all(list.slice(i, i + 100).map(async s => { if ((await getDoc(doc(db, 'phones', s.phone))).exists()) taken.add(s.phone); }));
-      list = list.filter(s => !taken.has(s.phone));
+      // Avval eski demo hisoblar (masalan, oldingi 1563 tasi) o'chiriladi, keyin yangi 915 tasi yoziladi.
+      await api.deleteDemo(n => onStep?.(-n, 0), true);
+      const list = await genSamples();
       for (let i = 0; i < list.length; i += 400) {
         const b = writeBatch(db);
         list.slice(i, i + 400).forEach(({ id, ...d }) => b.set(doc(db, 'sardors', id), d));
@@ -762,11 +950,11 @@ async function firebaseBackend() {
       }
       await api.refreshStats();
     },
-    async deleteDemo(onStep) {
+    async deleteDemo(onStep, noStats) {
       let n = 0;
       for (;;) {
         const snap = await getDocs(query(collection(db, 'sardors'), where('demo', '==', true), limit(400)));
-        if (snap.empty) { await api.refreshStats(); return n; }
+        if (snap.empty) { if (!noStats) await api.refreshStats(); return n; }
         const b = writeBatch(db); snap.docs.forEach(d => b.delete(d.ref)); await b.commit();
         n += snap.size; onStep?.(n);
       }
