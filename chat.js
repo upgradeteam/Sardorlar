@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: yozishmalar (chat) oynasi. Sardor sahifasida ham, admin panelda ham ishlatiladi.
-import { esc, toast, errText, cascade, showPhone } from './core.js?v=10';
-import { TYPES } from './regions.js?v=10';
+import { esc, toast, errText, cascade, showPhone } from './core.js?v=11';
+import { TYPES } from './regions.js?v=11';
 
 const PAGE = 40; // bir ochishda yuklanadigan xabarlar soni (bepul tarif limitini tejash uchun)
 const hhmm = ms => { const d = new Date(ms), t = new Date(); const same = d.toDateString() === t.toDateString(); return same ? d.toTimeString().slice(0, 5) : d.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' }); };

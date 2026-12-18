@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
@@ -27,7 +27,7 @@
   <button type="button" class="icon-btn" id="setBtn" aria-label="Sozlamalar" title="Sozlamalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </div></header>
 <nav class="nav" id="nav" hidden role="tablist">
-  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="yangiliklar">Yangiliklar</button><button data-v="reyting">Reyting</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
+  <button data-v="boshqaruv">Boshqaruv</button><button data-v="yuborish">Topshiriq yuborish</button><button data-v="javoblar">Javoblar</button><button data-v="sardorlar">Sardorlar</button><button data-v="yangiliklar">Yangiliklar</button><button data-v="reyting">Reyting</button><button data-v="tumanlar">Tumanlar</button><button data-v="tavsiyanoma">Tavsiyanoma</button><button data-v="chat">Chat <span class="badge" id="chatBadge" hidden></span></button><button data-v="adminlar" id="navAdmins" hidden>Adminlar</button>
 </nav>
 <main class="wrap" style="padding-bottom:40px">
   <p id="loading" class="empty">Yuklanmoqda...</p>
@@ -99,6 +99,12 @@
   <!-- Sardorlar -->
   <section id="vChat" hidden><div id="chatRoot"></div></section>
   <section id="vStats" hidden><div id="statsRoot"></div></section>
+  <section id="vDist" hidden><div class="card" id="distRoot"></div></section>
+  <section id="vCand" hidden><div class="card">
+    <h2 style="margin-top:0">Tavsiyanoma nomzodlari</h2>
+    <p class="hint">Qiyin kuboklarni olgan sardorlar: 50+ bajarilgan topshiriq, 30+ kun ketma-ket kirish, 5 marta birinchi 10 talikda yoki respublika reytingida 1-o'rin. Sayt faqat ro'yxatni ko'rsatadi: tavsiyanomani tashkilot rahbariyati ko'rib chiqadi va o'zi imzolaydi.</p>
+    <div id="candList" class="list"><div class="empty">Yuklanmoqda...</div></div>
+  </div></section>
   <section id="vNews" hidden>
     <div class="card" style="max-width:720px">
       <h2 id="nFormTitle">Yangilik e'lon qilish</h2>
@@ -172,13 +178,14 @@
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=10';
-import { mountChat } from './chat.js?v=10';
-import { mountStats } from './stats.js?v=10';
-import { glassAll, initTheme, initFont } from './core.js?v=10';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=11';
+import { mountChat } from './chat.js?v=11';
+import { mountStats } from './stats.js?v=11';
+import { mountDistricts } from './ach.js?v=11';
+import { glassAll, initTheme, initFont } from './core.js?v=11';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
-  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', chat: 'vChat', adminlar: 'vAdm' };
+  const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', tumanlar: 'vDist', tavsiyanoma: 'vCand', chat: 'vChat', adminlar: 'vAdm' };
   const all = ['vAuth', 'vDenied', ...Object.values(views)];
   const show = v => { $('loading').hidden = true; all.forEach(x => $(x).hidden = x !== v); };
   const ask = (t, b, yes = 'Ha') => new Promise(res => {
@@ -199,7 +206,16 @@ import { glassAll, initTheme, initFont } from './core.js?v=10';
   $('setBtn').onclick = () => { if (!$('setDlg').open) $('setDlg').showModal(); };
   $('setClose').onclick = () => { if ($('setDlg').open) $('setDlg').close(); };
   initTheme($('themeSeg')); initFont($('fontSeg'));
-  let stats = null;
+  let stats = null, dist = null;
+  async function loadCand() {
+    const el = $('candList'); el.innerHTML = '<div class="empty">Yuklanmoqda...</div>';
+    try {
+      const c = await api.candidates();
+      el.innerHTML = c.length ? c.map(x => `<article class="item cand"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.district || '')}, ${esc(String(x.region || '').replace(' viloyati', ''))}${x.phone ? ' · ' + esc(showPhone(x.phone)) : ''}</div></div>
+        <div class="cand-t">${x.trophies.map(t => `<span class="tag ok">🏆 ${esc(t)}</span>`).join('')}</div></article>`).join('')
+        : `<div class="empty">Hozircha qiyin kubok olgan sardor yo'q. Ular paydo bo'lganda shu yerda ko'rinadi.</div>`;
+    } catch (er) { el.innerHTML = `<div class="empty">${esc(errText(er))}</div>`; }
+  }
 
   // --- yangiliklar ---
   let newsEdit = null, newsLast = null, newsAll = [];
@@ -382,7 +398,7 @@ import { glassAll, initTheme, initFont } from './core.js?v=10';
     let h = location.hash.slice(1); if (!views[h] || (h === 'adminlar' && role !== 'super')) h = 'boshqaruv';
     [...$('nav').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
     show(views[h]);
-    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super', canAuto: true }); stats.role = role; } stats.load(); }, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
+    ({ boshqaruv: loadDash, yuborish: reach, javoblar: loadRepTasks, sardorlar: loadList, yangiliklar: () => loadNews(), reyting: () => { if (!stats || stats.role !== role) { stats = mountStats($('statsRoot'), api, { canRefresh: role === 'super', canAuto: true }); stats.role = role; } stats.load(); }, tumanlar: () => { if (dist) dist.load(); else dist = mountDistricts($('distRoot'), api); }, tavsiyanoma: loadCand, chat: () => { }, adminlar: () => { loadAdmins(); loadDemoInfo(); } })[h]();
   }
   $('nav').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
   addEventListener('hashchange', route);

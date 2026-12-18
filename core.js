@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=10';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=10';
+import { FIREBASE, EMULATOR } from './config.js?v=11';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=11';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -188,7 +188,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=10').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=11').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 
@@ -276,6 +276,24 @@ function publicSardor(p) {
 async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); })); }
 // Demo rejimi uchun: statistikani xotiradagi ro'yxatdan hisoblash (haqiqiy saytdagi bilan bir xil shakl).
 // Toshkent vaqti bo'yicha bugungi sana, YYYY-MM-DD. Statistika har kuni 00:00 dan keyin yangilanadi.
+// Yutuqlar uchun kun raqami (Toshkent vaqti, UTC+5). Qoidalardagi dayNo() bilan bir xil.
+export const achDay = (ms = Date.now()) => Math.floor((ms + 18000000) / 86400000);
+// Kirish kunlari: kuniga bir marta yangilanadi.
+export function nextActivity(old, day) {
+  if (old && old.day >= day) return null;
+  if (!old) return { day, days: 1, streak: 1, best: 1 };
+  const streak = old.day === day - 1 ? old.streak + 1 : 1;
+  return { day, days: old.days + 1, streak, best: Math.max(old.best, streak) };
+}
+// Tavsiyanoma nomzodi bo'ladigan qiyin kuboklar (qoidalar bilan tekshiriladigan ma'lumotdan).
+export function hardTrophies({ done = 0, best = 0, sprints = 0, champ = false }) {
+  const t = [];
+  if (done >= 100) t.push("Yuzlik (100 ta bajarilgan topshiriq)"); else if (done >= 50) t.push("Ellik (50 ta bajarilgan topshiriq)");
+  if (best >= 100) t.push("Temir iroda (100 kun ketma-ket)"); else if (best >= 30) t.push("Oylik olov (30 kun ketma-ket)");
+  if (sprints >= 5) t.push(`Sprinter (${sprints} marta birinchi 10 talikda)`);
+  if (champ) t.push('Bosh chempion (respublika reytingida 1-o\'rin)');
+  return t;
+}
 export function tashkentDay(ms = Date.now()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 }
@@ -360,7 +378,7 @@ async function demoBackend() {
   const me = () => db.users.find(u => u.id === db.session) || null;
   const emit = () => { const u = me(); listeners.forEach(f => f(u ? { uid: u.id, email: u.email } : null)); };
   const fail = code => { const e = new Error(code); e.code = code; throw e; };
-  db.chats ||= []; db.msgs ||= {}; db.news ||= [];
+  db.chats ||= []; db.msgs ||= {}; db.news ||= []; db.activity ||= {};
   const chatL = new Set(), msgL = new Map();
   const myChats = () => db.chats.filter(c => c.members.includes(db.session)).map(c => ({ ...c })).sort((a, b) => b.updated - a.updated);
   function chatEmit() { chatL.forEach(f => f()); msgL.forEach((cid, f) => f()); }
@@ -409,7 +427,24 @@ async function demoBackend() {
       s.done = (s.done || 0) - (before?.status === 'done' ? 1 : 0) + (rep.status === 'done' ? 1 : 0);
       s.answered = (s.answered || 0) + (before ? 0 : 1);
       db.reports = db.reports.filter(r => r !== before).concat({ task: tid, uid: p.id, name: s.name, phone: s.phone, region: s.region, district: s.district, type: s.type, ...rep, at: Date.now() });
+      // Birinchi 10 ta "bajarildi" javobi (Chaqqon kubogi).
+      if (rep.status === 'done') { t.fast ||= []; if (t.fast.length < 10 && !t.fast.includes(p.id)) t.fast.push(p.id); }
       save();
+    },
+    async activity() { const p = await api.profile(); return p ? db.activity[p.id] || null : null; },
+    async touchActivity() {
+      const p = await api.profile(); if (!p || p.demo) return null;
+      const n = nextActivity(db.activity[p.id], achDay(Date.now()));
+      if (n) { db.activity[p.id] = n; save(); }
+      return db.activity[p.id];
+    },
+    async candidates() {
+      await needAdmin();
+      const top = db.stats?.top?.[0]?.id, sp = {};
+      db.tasks.forEach(t => (t.fast || []).forEach(u => sp[u] = (sp[u] || 0) + 1));
+      return db.sardors.filter(s => !s.demo).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, phone: s.phone,
+        trophies: hardTrophies({ done: s.done || 0, best: db.activity[s.id]?.best || 0, sprints: sp[s.id] || 0, champ: top === s.id }) }))
+        .filter(c => c.trophies.length).sort((a, b) => b.trophies.length - a.trophies.length);
     },
     async search({ region, district, mahalla, type, q }) {
       await needSardorOrAdmin();
@@ -549,6 +584,37 @@ async function firebaseBackend() {
       b.set(rref, { name: s.name, phone: s.phone, region: s.region, district: s.district, type: s.type, status: rep.status, comment: rep.comment, proof: rep.proof, at });
       b.update(sref, { done: (s.done || 0) - (was === 'done' ? 1 : 0) + (rep.status === 'done' ? 1 : 0), answered: (s.answered || 0) + (before.exists() ? 0 : 1), lastTask: tid, countAt: at });
       await b.commit();
+      // Birinchi 10 ta "bajarildi" javobi (Chaqqon kubogi). Alohida yoziladi: o'xshamasa javob baribir saqlangan.
+      if (rep.status === 'done') {
+        try {
+          const tref = doc(db, 'tasks', tid), t = (await getDoc(tref)).data() || {}, fast = t.fast || [];
+          if (fast.length < 10 && !fast.includes(uid())) await F.updateDoc(tref, { fast: F.arrayUnion(uid()) });
+        } catch { }
+      }
+    },
+    async activity() { const d = await getDoc(doc(db, 'activity', uid())); return d.exists() ? d.data() : null; },
+    // Kuniga bir marta: kirish kunlari va ketma-ketlik. Bir kunda qayta yozilmaydi (bepul limit uchun).
+    async touchActivity() {
+      const ref = doc(db, 'activity', uid()), d = await getDoc(ref), old = d.exists() ? d.data() : null;
+      const n = nextActivity(old, achDay(Date.now()));
+      if (!n) return old;
+      try { await setDoc(ref, n); return n; } catch { return old; }
+    },
+    // Tavsiyanoma nomzodlari: qiyin kubok egalari (demo hisoblar kirmaydi).
+    async candidates() {
+      const [hi, act, tl, st] = await Promise.all([
+        getDocs(query(collection(db, 'sardors'), where('done', '>=', 50), limit(300))).then(rows),
+        getDocs(query(collection(db, 'activity'), where('best', '>=', 30), limit(300))).then(rows),
+        api.tasks(), api.stats().catch(() => null)]);
+      const sp = {}; tl.forEach(t => (t.fast || []).forEach(u => sp[u] = (sp[u] || 0) + 1));
+      const best = {}; act.forEach(a => best[a.id] = a.best);
+      const champ = st?.top?.[0]?.id;
+      const ids = new Set([...hi.map(s => s.id), ...Object.keys(best), ...Object.keys(sp).filter(u => sp[u] >= 5), ...(champ ? [champ] : [])]);
+      const byId = Object.fromEntries(hi.map(s => [s.id, s]));
+      await Promise.all([...ids].filter(id => !byId[id]).map(async id => { const d = await getDoc(doc(db, 'sardors', id)).catch(() => null); if (d?.exists()) byId[id] = { id, ...d.data() }; }));
+      return Object.values(byId).filter(s => !s.demo).map(s => ({ id: s.id, name: s.name, region: s.region, district: s.district, phone: s.phone,
+        trophies: hardTrophies({ done: s.done || 0, best: best[s.id] || 0, sprints: sp[s.id] || 0, champ: champ === s.id }) }))
+        .filter(c => c.trophies.length).sort((a, b) => b.trophies.length - a.trophies.length);
     },
     async search({ region, district, mahalla, type, q }) {
       const c = collection(db, 'sardors'); q = (q || '').trim().toLowerCase();

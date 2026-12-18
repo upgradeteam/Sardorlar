@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Mahalla sardorlari uchun veb-ilova: ro'yxatdan o'tish, admin yuborgan topshiriqlarga javob berish va boshqa sardorlarni viloyat, yo'nalish yoki ism bo'yicha topish. Ko'k sarlavhali, telefonga moslangan, pastda uchta bo'limli menyu. Sardor network web app, volunteer task tracker and leader directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -83,6 +83,11 @@
         <div class="stat"><b id="sNeed">0</b><span style="color:#d7ecf7">resurs so'ralgan</span></div>
       </div>
     </div>
+    <div class="quick" aria-label="Bo'limlar">
+      <a href="#yutuqlar" class="qk t1"><span>🏆</span><b id="qkAch">Yutuqlarim</b></a>
+      <a href="#tumanlar" class="qk t2"><span>🗺️</span><b>Tumanlar</b></a>
+      <a href="#darslar" class="qk t3"><span>📚</span><b>Darslar</b></a>
+    </div>
     <a class="card btn ghost full" href="#sardorlar" style="justify-content:space-between;color:var(--blue2)">Boshqa sardorlarni topish: viloyat, yo'nalish yoki ism bo'yicha <span aria-hidden="true">→</span></a>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px">
       <h2 style="margin:0">Topshiriqlar</h2>
@@ -120,6 +125,11 @@
 
   <!-- 6. Chat -->
   <section id="vChat" hidden><div id="chatRoot"></div></section>
+
+  <!-- 7. Yutuqlarim, Tumanlar, Darslar -->
+  <section id="vAch" hidden><div id="achRoot"></div></section>
+  <section id="vDist" hidden><div id="distRoot"></div></section>
+  <section id="vLes" hidden><div id="lesRoot"></div></section>
 </main>
 
 <nav class="tabs" id="tabs" hidden>
@@ -128,7 +138,18 @@
   <button data-v="sardorlar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14c2.4.2 4 1.8 4.5 4.5"/></svg>Sardorlar</button>
   <button data-v="reyting" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 20V11M12 20V4M18 20v-6"/></svg>Reyting</button>
   <button data-v="chat" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Chat<span class="badge" id="chatBadge" hidden></span></button>
+  <button data-v="yana" aria-selected="false" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Yana</button>
 </nav>
+
+<dialog id="moreDlg" class="sheet"><div class="in">
+  <h3 style="margin-top:0">Bo'limlar</h3>
+  <div class="more-grid">
+    <a href="#yutuqlar" class="more-tile t1"><span>🏆</span><b>Yutuqlarim</b><small>Kuboklar va kirish ketma-ketligi</small></a>
+    <a href="#tumanlar" class="more-tile t2"><span>🗺️</span><b>Tumanlar</b><small>Tumanlar bellashuvi</small></a>
+    <a href="#darslar" class="more-tile t3"><span>📚</span><b>Darslar</b><small>Yo'nalishingiz bo'yicha kurslar</small></a>
+  </div>
+  <div class="act"><button type="button" id="moreClose">Yopish</button></div>
+</div></dialog>
 
 <dialog id="setDlg"><div class="in">
   <h3 style="margin-top:0">Sozlamalar</h3>
@@ -150,6 +171,7 @@
   </div>
   <div class="set-list">
     <a class="btn ghost" id="adminLink" href="admin.html" hidden>Admin panel</a>
+    <a class="btn ghost" id="achLink" href="#yutuqlar" hidden>🏆 Yutuqlarim</a>
     <button type="button" class="ghost" id="editProfBtn" hidden>Profilni tahrirlash</button>
     <button type="button" class="ghost" id="chPhoneBtn" hidden>Telefon raqamini almashtirish</button>
     <button type="button" class="ghost danger" id="outBtn" hidden>Chiqish</button>
@@ -184,13 +206,15 @@
 </form></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=10';
-import { mountChat } from './chat.js?v=10';
-import { mountStats } from './stats.js?v=10';
-import { glassAll, initTheme, initFont, initials } from './core.js?v=10';
+import { connect, $, esc, normPhone, showPhone, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=11';
+import { mountChat } from './chat.js?v=11';
+import { mountStats } from './stats.js?v=11';
+import { mountAch, mountDistricts, achContext } from './ach.js?v=11';
+import { mountLessons } from './lessons.js?v=11';
+import { glassAll, initTheme, initFont, initials } from './core.js?v=11';
 {
   let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
-  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats'];
+  const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats', 'vAch', 'vDist', 'vLes'];
   const show = v => { $('loading').hidden = true; views.forEach(x => $(x).hidden = x !== v); window.scrollTo(0, 0); };
   const regC = cascade($('fRegion'), $('fDistrict'), $('fMahalla'));
   const dirC = cascade($('dRegion'), $('dDistrict'), $('dMahalla'), { all: true, allText: 'Hammasi' });
@@ -277,7 +301,7 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=10';
       !p.region ? 'Viloyatni tanlang.' : p.district.length < 2 ? 'Tuman yoki shaharni tanlang.' : !p.mahalla ? 'Mahalla nomini yozing.' : !p.type ? "Yo'nalishingizni tanlang." : !p.gender ? "Jinsingizni tanlang: o'g'il yoki qiz bola." : '';
     if (bad) { err.textContent = bad; return; }
     busy($('regBtn'), true);
-    try { const first = !profile; await api.saveProfile(p); profile = await api.profile(); if (first && !unwatch) unwatch = api.watchTasks(onTasks); if (first) startChat(); toast(first ? "Ro'yxatdan o'tdingiz!" : 'Saqlandi.'); if (first) location.hash = 'topshiriqlar'; route(); }
+    try { const first = !profile; await api.saveProfile(p); profile = await api.profile(); if (first && !unwatch) unwatch = api.watchTasks(onTasks); if (first) { startChat(); api.touchActivity().catch(() => { }); } toast(first ? "Ro'yxatdan o'tdingiz!" : 'Saqlandi.'); if (first) location.hash = 'topshiriqlar'; route(); }
     catch (er) { err.textContent = errText(er); }
     busy($('regBtn'), false);
   });
@@ -385,7 +409,7 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=10';
     const signed = !!user;
     $('outBtn').hidden = !signed; $('whoName').hidden = !signed;
     $('profBtn').hidden = !(signed && profile); $('editProfBtn').hidden = !(signed && profile);
-    $('chPhoneBtn').hidden = !(signed && profile); $('privSec').hidden = !(signed && profile);
+    $('chPhoneBtn').hidden = !(signed && profile); $('privSec').hidden = !(signed && profile); $('achLink').hidden = !(signed && profile);
     if (profile) { $('hidePhoneCb').checked = !!profile.hidePhone; $('hideTgCb').checked = !!profile.hideTg; }
     if (!user) { show('vAuth'); $('tabs').hidden = true; return; }
     $('whoName').textContent = profile?.name || user.email || '';
@@ -393,15 +417,31 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=10';
     if (!profile) { fillReg(null); show('vReg'); $('tabs').hidden = true; return; }
     $('tabs').hidden = false;
     const h = location.hash.slice(1) || 'topshiriqlar';
-    [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === h));
+    const tabOf = ['yutuqlar', 'tumanlar', 'darslar'].includes(h) ? 'yana' : h;
+    [...$('tabs').children].forEach(b => b.setAttribute('aria-selected', b.dataset.v === tabOf));
+    if ($('moreDlg').open) $('moreDlg').close();
     if (h === 'sardorlar') { show('vDir'); runDir(); }
     else if (h === 'chat') show('vChat');
     else if (h === 'reyting') { show('vStats'); (stats ||= mountStats($('statsRoot'), api)).load(); }
     else if (h === 'yangiliklar') { show('vNews'); loadNews(); }
     else if (h === 'profil') { fillReg(profile); show('vReg'); }
+    else if (h === 'yutuqlar') { show('vAch'); if (ach) ach.render(); else ach = mountAch($('achRoot'), achCtx); }
+    else if (h === 'tumanlar') { show('vDist'); if (dist) dist.load(); else dist = mountDistricts($('distRoot'), api, { me: profile }); }
+    else if (h === 'darslar') { show('vLes'); les ||= mountLessons($('lesRoot'), { mine: profile.type }); }
     else { $('hello').textContent = `Salom, ${profile.name.split(' ')[0]}!`; show('vTasks'); renderTasks(); }
   }
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) location.hash = b.dataset.v; });
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'yana') { const d = $('moreDlg'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); } else location.hash = b.dataset.v; });
+  $('moreClose').onclick = () => $('moreDlg').close();
+  $('moreDlg').addEventListener('click', e => { if (e.target.closest('a')) $('moreDlg').close(); });
+  $('achLink').addEventListener('click', () => $('setDlg').close?.());
+  // Yutuqlar uchun ma'lumot: profil, kirish kunlari, topshiriqlar va javoblar, reyting.
+  let ach = null, dist = null, les = null;
+  async function achCtx() {
+    const list = myTasks();
+    const [activity, st] = await Promise.all([api.activity().catch(() => null), api.stats().catch(() => null), loadMine(list)]);
+    profile = await api.profile().catch(() => profile) || profile;
+    return achContext({ profile, activity, tasks: list, mine, stats: st });
+  }
   addEventListener('hashchange', route);
 
   let unwatch = null, chatUI = null;
@@ -416,6 +456,7 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=10';
   if (api.mode === 'demo') { $('demoBar').hidden = false; $('resetDemo').onclick = e => { e.preventDefault(); api.resetDemo().then(() => toast('Demo tozalandi.')); }; }
   api.onAuth(async u => {
     user = u; profile = null; mine = {}; tasks = []; knownIds = null; if (unwatch) { unwatch(); unwatch = null; }
+    ach = null; dist = null; les = null;
     $('adminLink').hidden = true; $('adminBtn').hidden = true;
     // "Admin panel" faqat admin yoki super admin akkauntida chiqadi.
     if (u) api.role().then(r => { if (user === u) { const a = r === 'super' || r === 'admin'; $('adminLink').hidden = !a; $('adminBtn').hidden = !a; } }).catch(() => { });
@@ -423,6 +464,7 @@ import { glassAll, initTheme, initFont, initials } from './core.js?v=10';
     if (u) {
       try { profile = await api.profile(); } catch (er) { toast(errText(er), true); }
       if (profile) {
+        api.touchActivity().catch(() => { });
         unwatch = api.watchTasks(onTasks);
         await startChat();
       }

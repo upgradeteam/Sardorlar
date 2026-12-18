@@ -76,6 +76,21 @@ The full steps from the start are below for reference.
 ## Loading the test sardors on the live site
 - Paste the new rules, open `admin.html`, sign in with Google as the super admin, go to **Adminlar** and press **Demo ma'lumotlarni yuklash**. About 100 go to other regions and the rest to Fergana. Then press **Statistikani yangilash** on the Reyting page.
 
+## Achievements (Yutuqlarim)
+- 24 trophies in four levels: bronze, silver, gold and legend. Earned ones shine in colour, the rest are grey. Tapping one shows how to earn it and how much is left (for example "Yana 4 kun ketma-ket kiring").
+- They count: registration, login days and days in a row (Tashkent day, checked against the server clock, written at most once a day), tasks done and answered, never skipping a task, being among the first 10 to finish a task, and the republic rating.
+- Hard trophies (50+ tasks done, 30+ days in a row, 5 times in the first 10, or 1st place in the rating) put the sardor on the **Tavsiyanoma** page of the admin panel. The site only lists them: leadership decides and signs the letters. Test (demo) sardors are never listed.
+- Opened from **Yana** in the bottom bar, the tiles on the Topshiriqlar page, or settings.
+
+## Districts (Tumanlar)
+- Its own page under **Yana** and in the admin panel. Each district's team score is the tasks its sardors finished, with the average per sardor beside it (average sorting counts districts with at least 5 sardors). Whole country or one region. Built from the daily statistics, so it costs no extra reads.
+
+## Lessons (Darslar)
+- Nine fields, one page each. Until lessons are added each page says "Kurslar tez orada yuklanadi".
+- To add lessons, open `lessons.js` and write them into `LESSONS`, for example:
+  `'Mutolaa': [ { title: "1-dars. Kitob tanlash", text: "Dars matni...", video: "https://youtu.be/..." } ],`
+  `video` and `link` are optional and must start with https://.
+
 ## Limits on the free plan
 - 50,000 reads and 20,000 writes per day, 1 GB data. Directory searches show up to 300 people at a time to stay inside this.
 - Notifications show only while the site is open in the browser (true push needs the paid plan or a Telegram bot).
