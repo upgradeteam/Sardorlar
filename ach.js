@@ -1,6 +1,6 @@
 // Yutuqlar (kuboklar) va Tumanlar reytingi.
-import { esc, today } from './core.js?v=13';
-import { REGIONS } from './regions.js?v=13';
+import { esc, today } from './core.js?v=14';
+import { REGIONS } from './regions.js?v=14';
 
 const short = r => String(r || '').replace(' viloyati', '').replace(' Respublikasi', '');
 const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;

@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
@@ -152,7 +152,7 @@
     <div class="card" style="max-width:720px"><h2>Adminlar</h2><div id="admList"></div></div>
     <div class="card" style="max-width:720px">
       <h2>Sinov ma'lumotlari</h2>
-      <p class="muted">Sinov hisoblari katalog, filtr va statistikani to'liq ko'rish uchun. Ular saytda oddiy sardordek ko'rinadi, lekin ular nomidan hech kim kira olmaydi va javob bera olmaydi. Raqamlari yulduzchali (masalan, +99890 *** ** 56), ya'ni hech kimning haqiqiy raqami emas. Yuklash tugmasi avval eski demo hisoblarni o'chiradi, keyin 915 ta yangisini qo'shadi. Haqiqiy sardorlarni ulashdan oldin hammasini o'chiring.</p>
+      <p class="muted">Sinov hisoblari katalog, filtr va statistikani to'liq ko'rish uchun. Ular saytda oddiy sardordek ko'rinadi, lekin ular nomidan hech kim kira olmaydi va javob bera olmaydi. Raqamlari yulduzchali (masalan, +99890 *** ** 56), ya'ni hech kimning haqiqiy raqami emas. Yuklash tugmasi avval eski demo hisoblarni o'chiradi, keyin 203 ta yangisini qo'shadi. Haqiqiy sardorlarni ulashdan oldin hammasini o'chiring.</p>
       <p id="demoInfo"><b>Demo hisoblar: …</b></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="ghost" id="demoLoad" type="button">Demo ma'lumotlarni yuklash</button>
@@ -180,12 +180,12 @@
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=13';
-import { mountChat } from './chat.js?v=13';
-import { mountStats } from './stats.js?v=13';
-import { mountDistricts } from './ach.js?v=13';
-import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=13';
-import { glassAll, initTheme, initFont } from './core.js?v=13';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=14';
+import { mountChat } from './chat.js?v=14';
+import { mountStats } from './stats.js?v=14';
+import { mountDistricts } from './ach.js?v=14';
+import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=14';
+import { glassAll, initTheme, initFont } from './core.js?v=14';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
   const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', tumanlar: 'vDist', tavsiyanoma: 'vCand', muammolar: 'vProb', eko: 'vEko', chat: 'vChat', adminlar: 'vAdm' };
@@ -360,7 +360,7 @@ import { glassAll, initTheme, initFont } from './core.js?v=13';
     catch (er) { $('demoInfo').textContent = errText(er); }
   }
   $('demoLoad').onclick = async () => {
-    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "Avval bor demo hisoblar o'chiriladi, keyin 915 ta sinov sardori qo'shiladi: taxminan 100 tasi boshqa hududlarda, qolgani Farg'onada. Raqamlari yulduzchali. Ular hamma joyda oddiy sardordek ko'rinadi, faqat siz bu yerda sonini ko'rasiz. Keyin statistika o'zi qayta hisoblanadi.", 'Yuklash')) return;
+    if (!await ask("Demo ma'lumotlarni yuklaysizmi?", "Avval bor demo hisoblar o'chiriladi, keyin 203 ta sinov sardori qo'shiladi: har bir viloyatda kamida bittadan, ko'pchiligi Farg'onada. Raqamlari yulduzchali. Ular hamma joyda oddiy sardordek ko'rinadi, faqat siz bu yerda sonini ko'rasiz. Keyin statistika o'zi qayta hisoblanadi.", 'Yuklash')) return;
     const b = $('demoLoad'); b.disabled = true;
     try { await api.loadDemo((d, t) => b.textContent = d < 0 ? `Eskilari o'chirilmoqda: ${-d}` : d >= t ? 'Statistika hisoblanmoqda...' : `Yuklanmoqda: ${d} / ${t}`); stats = null; toast("Demo ma'lumotlar yuklandi."); }
     catch (er) { toast(errText(er), true); }

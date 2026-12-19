@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Mahalla sardorlari uchun veb-ilova: ro'yxatdan o'tish, admin yuborgan topshiriqlarga javob berish va boshqa sardorlarni viloyat, yo'nalish yoki ism bo'yicha topish. Ko'k sarlavhali, telefonga moslangan, pastda uchta bo'limli menyu. Sardor network web app, volunteer task tracker and leader directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=13">
+<link rel="stylesheet" href="app.css?v=14">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -213,13 +213,13 @@
 </form></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, callable, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=13';
-import { mountChat } from './chat.js?v=13';
-import { mountStats } from './stats.js?v=13';
-import { mountAch, mountDistricts, achContext } from './ach.js?v=13';
-import { mountLessons } from './lessons.js?v=13';
-import { mountProblems, mountEco, rememberCheckin, pendingCheckin } from './eko.js?v=13';
-import { glassAll, initTheme, initFont, initials } from './core.js?v=13';
+import { connect, $, esc, normPhone, showPhone, callable, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=14';
+import { mountChat } from './chat.js?v=14';
+import { mountStats } from './stats.js?v=14';
+import { mountAch, mountDistricts, achContext } from './ach.js?v=14';
+import { mountLessons } from './lessons.js?v=14';
+import { mountProblems, mountEco, rememberCheckin, pendingCheckin } from './eko.js?v=14';
+import { glassAll, initTheme, initFont, initials } from './core.js?v=14';
 {
   let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
   const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats', 'vAch', 'vDist', 'vLes', 'vProb', 'vEko'];

@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=13';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=13';
+import { FIREBASE, EMULATOR } from './config.js?v=14';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=14';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -198,7 +198,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=13').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=14').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 
@@ -240,7 +240,7 @@ export function cascade(regionSel, districtBox, mahallaBox, { all = false, allTe
 // Sinov uchun to'qima sardorlar. Har birida demo: true, ID si demo_0001 ko'rinishida.
 // Raqam faqat yulduzchali saqlanadi: +99890 *** ** 56. To'liq raqam umuman yozilmaydi,
 // shuning uchun begona odamning raqami chiqib qolmaydi. Hech kim ular nomidan kira olmaydi.
-export const DEMO_TOTAL = 915;
+export const DEMO_TOTAL = 203;
 const FIRST_M = ['Abdulla', 'Akmal', 'Alisher', 'Anvar', 'Asadbek', 'Aziz', 'Bahodir', 'Bekzod', 'Bobur', 'Doniyor', 'Elyor', 'Farrux', 'Firdavs', 'Islom', 'Ibrohim', 'Jahongir', 'Jasur', 'Javohir', 'Kamron', 'Mirjalol', 'Muhammadali', 'Nodir', 'Otabek', 'Ozodbek', 'Rustam', 'Sanjar', 'Sardor', 'Sherzod', 'Shohruh', 'Sirojiddin', 'Temur', 'Umid', 'Xurshid', 'Yusuf', 'Zafar', 'Diyorbek', 'Ulug\'bek', 'Abbos', 'Behruz', 'Ilhom'];
 const FIRST_F = ['Aziza', 'Barno', 'Charos', 'Dilnoza', 'Dildora', 'Durdona', 'Feruza', 'Gulnoza', 'Gulruh', 'Hilola', 'Iroda', 'Kamola', 'Lobar', 'Madina', 'Malika', 'Mohinur', 'Munisa', 'Nargiza', 'Nigora', 'Nilufar', 'Robiya', 'Sabina', 'Sevara', 'Shahzoda', 'Shahnoza', 'Sitora', 'Umida', 'Xadicha', 'Yulduz', 'Zarina', 'Zilola', 'Mohira', 'Ruxshona', 'Oydin', 'Marjona', 'Asal', 'Sarvinoz', 'Mubina', 'Gulasal', 'Fotima'];
 const LAST = ['Abdullayev', 'Aliyev', 'Azimov', 'Boboyev', 'Ergashev', 'Hamidov', 'Ismoilov', 'Jo\'rayev', 'Karimov', 'Mahmudov', 'Mirzayev', 'Mo\'minov', 'Nazarov', 'Nurmatov', 'Olimov', 'Qodirov', 'Rahimov', 'Rasulov', 'Sadikov', 'Salimov', 'Sharipov', 'Sobirov', 'Sultonov', 'Tursunov', 'Usmonov', 'Valiyev', 'Xolmatov', 'Yo\'ldoshev', 'Yusupov', 'Zokirov', 'Hasanov', 'To\'xtayev', 'Qosimov', 'Raximov', 'Tojiboyev', 'Umarov', 'Xasanov', 'Ahmedov', 'Bakirov', 'Davronov'];
@@ -253,7 +253,7 @@ export async function genSamples(from = 1, to = DEMO_TOTAL) {
   let seed = 20261217;
   const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pick = a => a[Math.floor(rnd() * a.length)];
-  // Taxminan 100 tasi boshqa viloyatlardan, qolgani Farg'ona viloyatidan.
+  // Har 9-tasi boshqa viloyatlardan (har viloyatda kamida bittadan), qolgani Farg'ona viloyatidan.
   const regions = Object.keys(REGIONS).filter(r => r !== HOME_REGION), wsum = regions.reduce((n, r) => n + (REGION_WEIGHT[r] || 20), 0);
   const pickOther = () => { let x = rnd() * wsum; for (const r of regions) { x -= REGION_WEIGHT[r] || 20; if (x < 0) return r; } return regions[0]; };
   // Har bir viloyatda kamida bitta sardor bo'lsin: avval hammasidan bittadan, keyin vazniga qarab.
@@ -372,7 +372,7 @@ export function initFont(seg) {
 }
 
 // ======================= DEMO REJIMI =======================
-const DEMO_KEY = 'sn_demo_v6';
+const DEMO_KEY = 'sn_demo_v7';
 export const DEMO_SUPER = 'super@demo.uz';
 function demoSeed() {
   const now = Date.now(), day = 864e5;
@@ -942,7 +942,7 @@ async function firebaseBackend() {
     // ---- namuna (demo) hisoblar: faqat super admin ----
     async demoCount() { return (await getCountFromServer(query(collection(db, 'sardors'), where('demo', '==', true)))).data().count; },
     async loadDemo(onStep) {
-      // Avval eski demo hisoblar (masalan, oldingi 1563 tasi) o'chiriladi, keyin yangi 915 tasi yoziladi.
+      // Avval eski demo hisoblar (masalan, oldingi 1563 tasi) o'chiriladi, keyin yangi 203 tasi yoziladi.
       await api.deleteDemo(n => onStep?.(-n, 0), true);
       const list = await genSamples();
       for (let i = 0; i < list.length; i += 400) {
