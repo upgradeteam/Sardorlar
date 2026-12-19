@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Mahalla sardorlari uchun veb-ilova: ro'yxatdan o'tish, admin yuborgan topshiriqlarga javob berish va boshqa sardorlarni viloyat, yo'nalish yoki ism bo'yicha topish. Ko'k sarlavhali, telefonga moslangan, pastda uchta bo'limli menyu. Sardor network web app, volunteer task tracker and leader directory.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=16">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -42,6 +42,11 @@
         <button type="button" class="plain full" id="forgotBtn" hidden>Parolni unutdim</button>
       </form>
     </div>
+    <figure class="card event-card" style="max-width:520px;margin:14px auto 0">
+      <small class="event-tag">So'nggi tadbir</small>
+      <img src="tadbir-anticrime.jpg?v=16" alt="AntiCrime loyihasi ishtirokchilari, 19-dekabr" width="1400" height="788" loading="lazy" decoding="async">
+      <figcaption><b>19-dekabr:</b> AntiCrime loyihasi 40 nafar volontyorni jamladi</figcaption>
+    </figure>
   </section>
 
   <!-- 2. Ro'yxatdan o'tish / profil -->
@@ -90,6 +95,11 @@
       <a href="#eko" class="qk t4"><span>🌿</span><b>Eko aksiyalar</b></a>
       <a href="#muammo" class="qk t5"><span>🙋</span><b>Menda muammo bor</b></a>
     </div>
+    <figure class="card event-card">
+      <small class="event-tag">So'nggi tadbir</small>
+      <img src="tadbir-anticrime.jpg?v=16" alt="AntiCrime loyihasi ishtirokchilari, 19-dekabr" width="1400" height="788" loading="lazy" decoding="async">
+      <figcaption><b>19-dekabr:</b> AntiCrime loyihasi 40 nafar volontyorni jamladi</figcaption>
+    </figure>
     <a class="card btn ghost full" href="#sardorlar" style="justify-content:space-between;color:var(--blue2)">Boshqa sardorlarni topish: viloyat, yo'nalish yoki ism bo'yicha <span aria-hidden="true">→</span></a>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px">
       <h2 style="margin:0">Topshiriqlar</h2>
@@ -213,13 +223,13 @@
 </form></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, callable, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=14';
-import { mountChat } from './chat.js?v=14';
-import { mountStats } from './stats.js?v=14';
-import { mountAch, mountDistricts, achContext } from './ach.js?v=14';
-import { mountLessons } from './lessons.js?v=14';
-import { mountProblems, mountEco, rememberCheckin, pendingCheckin } from './eko.js?v=14';
-import { glassAll, initTheme, initFont, initials } from './core.js?v=14';
+import { connect, $, esc, normPhone, showPhone, callable, tgLink, validProof, fmtDate, today, forMe, toast, errText, cascade, TYPES, STATUS } from './core.js?v=16';
+import { mountChat } from './chat.js?v=16';
+import { mountStats } from './stats.js?v=16';
+import { mountAch, mountDistricts, achContext } from './ach.js?v=16';
+import { mountLessons } from './lessons.js?v=16';
+import { mountProblems, mountEco, rememberCheckin, pendingCheckin } from './eko.js?v=16';
+import { glassAll, initTheme, initFont, initials } from './core.js?v=16';
 {
   let api, user, profile, mode = 'up', type = '', tasks = [], mine = {}, current = null, repStatus = '', knownIds = null;
   const views = ['vAuth', 'vReg', 'vTasks', 'vDir', 'vNews', 'vChat', 'vStats', 'vAch', 'vDist', 'vLes', 'vProb', 'vEko'];

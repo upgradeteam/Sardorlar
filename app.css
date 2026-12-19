@@ -400,3 +400,9 @@ dialog.sheet form{padding:20px;text-align:center}
 .eco-done{text-align:center}
 .eco-done>span{font-size:54px;display:block}
 .eco-adm{display:grid;gap:8px}
+
+/* So'nggi tadbir kartasi */
+.event-card{padding:12px;overflow:hidden;margin-inline:0}
+.event-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--sky)}
+.event-card figcaption{margin:10px 4px 2px;line-height:1.4}
+.event-tag{display:inline-block;margin:0 0 8px 2px;padding:3px 10px;border-radius:99px;background:var(--sky);color:var(--blue2);font-weight:700;font-size:12px}

@@ -8,7 +8,7 @@
 <meta name="claude:search" content="Sardorlar tarmog'i admin paneli: sardorlarga topshiriq yuborish, javoblar va resurs so'rovlarini ko'rish, viloyatlar kesimidagi statistika va adminlarni telefon raqami bo'yicha tayinlash. Ko'k sarlavha, kartalar va ustunli grafiklar. Volunteer coordination dashboard.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=16">
 <script>try{var t=localStorage.getItem('sn_theme');if(t=='light'||t=='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 .nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:980px;margin:0 auto}
@@ -180,12 +180,12 @@
 <dialog id="askDlg"><div class="in"><h3 id="askT"></h3><p id="askB" class="muted"></p><div class="act"><button class="ghost" id="askNo" type="button">Bekor qilish</button><button id="askYes" type="button">Ha</button></div></div></dialog>
 
 <script type="module">
-import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=14';
-import { mountChat } from './chat.js?v=14';
-import { mountStats } from './stats.js?v=14';
-import { mountDistricts } from './ach.js?v=14';
-import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=14';
-import { glassAll, initTheme, initFont } from './core.js?v=14';
+import { connect, $, esc, normPhone, showPhone, tgLink, fmtDate, toast, errText, cascade, REGIONS, TYPES, STATUS } from './core.js?v=16';
+import { mountChat } from './chat.js?v=16';
+import { mountStats } from './stats.js?v=16';
+import { mountDistricts } from './ach.js?v=16';
+import { mountProblemsAdmin, mountEcoAdmin } from './eko.js?v=16';
+import { glassAll, initTheme, initFont } from './core.js?v=16';
 {
   let api, user, role = 'none', tasks = [], listCache = [];
   const views = { boshqaruv: 'vDash', yuborish: 'vSend', javoblar: 'vRep', sardorlar: 'vList', yangiliklar: 'vNews', reyting: 'vStats', tumanlar: 'vDist', tavsiyanoma: 'vCand', muammolar: 'vProb', eko: 'vEko', chat: 'vChat', adminlar: 'vAdm' };

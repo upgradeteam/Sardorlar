@@ -1,6 +1,6 @@
 // Sardorlar tarmog'i: ma'lumot qatlami (Firebase yoki demo) va umumiy yordamchilar.
-import { FIREBASE, EMULATOR } from './config.js?v=14';
-import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=14';
+import { FIREBASE, EMULATOR } from './config.js?v=16';
+import { REGIONS, OTHER, TYPES, STATUS } from './regions.js?v=16';
 export { REGIONS, OTHER, TYPES, STATUS };
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -198,7 +198,7 @@ function newsOk(n) {
 
 let mahallaData = null;
 export async function mahallas(region, district) {
-  if (!mahallaData) mahallaData = import('./mahallas.js?v=14').then(m => m.MAHALLAS).catch(() => ({}));
+  if (!mahallaData) mahallaData = import('./mahallas.js?v=16').then(m => m.MAHALLAS).catch(() => ({}));
   return (await mahallaData)[region + '|' + district] || [];
 }
 
@@ -272,9 +272,10 @@ export async function genSamples(from = 1, to = DEMO_TOTAL) {
     const at = now - Math.floor(rnd() * 120) * 864e5 - Math.floor(rnd() * 864e5);
     const ph = phone();
     // Topshiriqlarga javoblar soni: ko'pchilik faol, ba'zilar hali javob bermagan.
-    const answered = rnd() < 0.15 ? 0 : 1 + Math.floor(rnd() * 14), done = Math.round(answered * (0.35 + rnd() * 0.65));
+    // Test sardorning reyting ko'rsatkichlari kichik: bajarilgan topshiriq ham, eko aksiya ham ko'pi bilan 2 ta.
+    const answered = rnd() < 0.15 ? 0 : 1 + Math.floor(rnd() * 3), done = Math.min(2, Math.round(answered * (0.35 + rnd() * 0.65)));
     // Eko aksiyalarda qatnashgani (QR bilan belgilangan) soni.
-    const eco = rnd() < 0.45 ? 0 : 1 + Math.floor(rnd() * rnd() * 9);
+    const eco = rnd() < 0.45 ? 0 : 1 + Math.floor(rnd() * rnd() * 2);
     if (i < from || !mahalla) continue;
     out.push({ id: demoId(i), name, nameLower: name.toLowerCase(), phone: ph, telegram: '', region, district, mahalla, type, gender: female ? 'f' : 'm', done, answered, eco, at, updated: at, demo: true });
   }
